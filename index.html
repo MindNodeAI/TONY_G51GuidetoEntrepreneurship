@@ -1,0 +1,2721 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YC 創業指南：如何打造具有規模化能力的 AI 原生服務公司</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans & Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <!-- Mermaid.js -->
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.0/dist/mermaid.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', '"Noto Sans TC"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            cream: {
+              50: '#FAFAF7',
+              100: '#F6F6F0',
+              200: '#EAEAE1',
+              300: '#DCDCD0',
+            },
+            forest: {
+              950: '#0B1817',
+              900: '#102221',
+              800: '#162F2D',
+              700: '#146C5E',
+              600: '#1B8574',
+              100: '#E2EFEA',
+              50: '#EFF6F3',
+            },
+            limeaccent: {
+              300: '#DCF779',
+              400: '#D2F366',
+              500: '#C2E84B',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #F6F6F0;
+      color: #111D1C;
+      overflow-x: hidden;
+    }
+
+    /* 錨點跳轉防遮擋：避免固定導覽列蓋住區塊與卡片標題 */
+    section[id],
+    article[id] {
+      scroll-margin-top: 6.5rem;
+    }
+
+    /* 跳轉目標卡片高亮脈衝動畫 */
+    @keyframes cardHighlightPulse {
+      0% { box-shadow: 0 0 0 0 rgba(210, 243, 102, 0.9); border-color: #146C5E; }
+      50% { box-shadow: 0 0 0 10px rgba(210, 243, 102, 0); border-color: #146C5E; }
+      100% { box-shadow: 0 0 0 0 rgba(210, 243, 102, 0); }
+    }
+    .card-flash-focus {
+      animation: cardHighlightPulse 1.4s ease-out 2;
+    }
+
+    /* 隱藏行動端橫向導覽列捲軸但保留滑動能力 */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* 螢光筆底線視覺效果（參考附件主標題風格） */
+    .lime-highlight {
+      position: relative;
+      display: inline-block;
+      z-index: 1;
+    }
+    .lime-highlight::after {
+      content: '';
+      position: absolute;
+      left: -2px;
+      right: -2px;
+      bottom: 2px;
+      height: 14px;
+      background-color: #D2F366;
+      z-index: -1;
+      border-radius: 4px;
+      transition: height 0.25s ease;
+    }
+    .lime-highlight:hover::after {
+      height: 22px;
+    }
+
+    /* 自訂捲軸 */
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(210, 243, 102, 0.35);
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: rgba(210, 243, 102, 0.65);
+    }
+
+    /* 滑桿樣式 */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      background: #DCDCD0;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #146C5E;
+      border: 3px solid #D2F366;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(16, 34, 33, 0.25);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    /* Mermaid 容器最佳化 */
+    .mermaid-viewport {
+      overflow: hidden;
+      position: relative;
+      cursor: zoom-in;
+    }
+    .mermaid-viewport svg {
+      max-width: 100%;
+      height: auto;
+      margin: 0 auto;
+      display: block;
+    }
+
+    /* 放大檢視器拖曳游標 */
+    .grab-canvas {
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+    }
+    .grab-canvas:active {
+      cursor: grabbing;
+    }
+
+    /* 彈窗與抽屜平滑進場 */
+    @keyframes slideUpFade {
+      from { opacity: 0; transform: translateY(12px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-panel-in {
+      animation: slideUpFade 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-limeaccent-400 selection:text-forest-900">
+
+  <!-- ==================== 全站頂部閱讀進度條 ==================== -->
+  <div class="fixed top-0 left-0 right-0 h-1 z-50 bg-transparent pointer-events-none">
+    <div id="page-scroll-bar" class="h-full bg-gradient-to-r from-forest-700 via-emerald-500 to-limeaccent-400 transition-all duration-100" style="width: 0%"></div>
+  </div>
+
+  <!-- ==================== 頂部導覽列 (參考附件設計 + 行動端快速跳轉列) ==================== -->
+  <header class="sticky top-0 z-40 bg-cream-50/95 backdrop-blur-md border-b border-cream-200 shadow-[0_2px_12px_rgba(16,34,33,0.03)]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <!-- 左側品牌標誌 (更新為專屬 LOGO) -->
+      <a href="#top" class="flex items-center gap-3 group focus:outline-none">
+        <img
+          src="https://firebasestorage.googleapis.com/v0/b/k16-tony-ai-wisdom-platform.firebasestorage.app/o/assets%2F6av64EOvvqQNAIoXqcPfHC5BBeF3%2F1785039560457_1.png?alt=media&token=19b27497-4101-4436-bc80-b299741b7984"
+          alt="TonyStudio AI 學習平台 LOGO"
+          onerror="this.onerror=null;this.src='https://placehold.co/80x80/146C5E/FFFFFF?text=TS';"
+          class="w-10 h-10 rounded-xl object-contain bg-white p-0.5 border border-cream-300 shadow-sm group-hover:scale-105 transition-transform"
+        />
+        <div>
+          <div class="font-black text-sm sm:text-base text-forest-900 tracking-tight leading-none">
+            AI 原生服務創業實戰學院
+          </div>
+          <div class="flex items-center gap-1.5 text-[11px] text-forest-700 font-medium mt-1">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span>知識庫先行 × 2026 產業數據已同步</span>
+          </div>
+        </div>
+      </a>
+
+      <!-- 中間導覽連結 (支援滾動當前區塊自動高亮) -->
+      <nav class="hidden xl:flex items-center gap-1.5 text-sm font-semibold text-stone-600">
+        <a href="#section-architecture" data-nav="section-architecture" class="nav-spy-link px-3 py-1.5 rounded-full hover:text-forest-900 hover:bg-cream-200/60 transition-all">總體流程架構</a>
+        <a href="#section-pillars" data-nav="section-pillars" class="nav-spy-link px-3 py-1.5 rounded-full hover:text-forest-900 hover:bg-cream-200/60 transition-all">十一大創業觀點</a>
+        <a href="#section-market" data-nav="section-market" class="nav-spy-link px-3 py-1.5 rounded-full hover:text-forest-900 hover:bg-cream-200/60 transition-all">市場雷達評估</a>
+        <a href="#section-data" data-nav="section-data" class="nav-spy-link px-3 py-1.5 rounded-full hover:text-forest-900 hover:bg-cream-200/60 transition-all">TAM 與變異性數據</a>
+        <a href="#section-pnl" data-nav="section-pnl" class="nav-spy-link px-3 py-1.5 rounded-full hover:text-forest-900 hover:bg-cream-200/60 transition-all">P&amp;L 槓桿模擬台</a>
+        <a href="#section-creator" data-nav="section-creator" class="nav-spy-link px-3 py-1.5 rounded-full hover:text-forest-900 hover:bg-cream-200/60 transition-all">TONY 顧問簡介</a>
+      </nav>
+
+      <!-- 右側狀態膠囊按鈕群 -->
+      <div class="flex items-center gap-2">
+        <button onclick="openSourceModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-[#FDF4DC] text-[#946200] border border-[#F3DFB3] hover:bg-[#FCECC4] transition-colors">
+          <span>📜</span> <span class="hidden sm:inline">版權與來源</span>
+        </button>
+        <a href="#section-pnl" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold bg-forest-900 text-white hover:bg-forest-800 transition-colors shadow-sm">
+          <span>⚙️</span> <span>財務模擬器</span>
+        </a>
+        <a href="#section-creator" class="hidden md:inline-flex items-center gap-2 pl-1.5 pr-3.5 py-1 rounded-full text-xs font-bold bg-white text-forest-900 border border-cream-300 hover:border-forest-700 transition-colors shadow-sm">
+          <img
+            src="https://firebasestorage.googleapis.com/v0/b/k16-tony-ai-wisdom-platform.firebasestorage.app/o/assets%2F6av64EOvvqQNAIoXqcPfHC5BBeF3%2F1787580326393_ChatGPT%20Image%202026%E5%B9%B46%E6%9C%8819%E6%97%A5%20%E4%B8%8A%E5%8D%8811_16_14.png?alt=media&token=3c85de41-f36f-46e5-a97a-7bc7eb83a027"
+            alt="TONY 楊文澤顧問"
+            onerror="this.onerror=null;this.src='https://placehold.co/48x48/102221/D2F366?text=TONY';"
+            class="w-6 h-6 rounded-full object-cover border border-forest-700"
+          />
+          <span>楊文澤 顧問</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- 行動與平板端專屬快速章節跳轉列 (< xl 顯示，解決手機無導覽選單痛點) -->
+    <div class="xl:hidden border-t border-cream-200/80 bg-cream-50/90 px-4 py-2 overflow-x-auto no-scrollbar">
+      <div class="flex items-center gap-2 whitespace-nowrap text-xs font-bold">
+        <a href="#section-architecture" data-nav="section-architecture" class="nav-spy-mobile px-3 py-1.5 rounded-full bg-white text-stone-700 border border-cream-300">01 流程架構</a>
+        <a href="#section-pillars" data-nav="section-pillars" class="nav-spy-mobile px-3 py-1.5 rounded-full bg-white text-stone-700 border border-cream-300">02 十一大觀點</a>
+        <a href="#section-market" data-nav="section-market" class="nav-spy-mobile px-3 py-1.5 rounded-full bg-white text-stone-700 border border-cream-300">03 選題雷達</a>
+        <a href="#section-data" data-nav="section-data" class="nav-spy-mobile px-3 py-1.5 rounded-full bg-white text-stone-700 border border-cream-300">04 市場數據</a>
+        <a href="#section-pnl" data-nav="section-pnl" class="nav-spy-mobile px-3 py-1.5 rounded-full bg-white text-stone-700 border border-cream-300">05 P&amp;L 模擬</a>
+        <a href="#section-creator" data-nav="section-creator" class="nav-spy-mobile px-3 py-1.5 rounded-full bg-white text-stone-700 border border-cream-300">06 TONY 顧問</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== 右側桌面懸浮快捷工具膠囊 (致敬附件右側快捷鈕設計) ==================== -->
+  <aside class="hidden 2xl:flex fixed right-5 top-1/2 -translate-y-1/2 z-30 flex-col gap-2.5 bg-white/90 backdrop-blur-md p-2 rounded-full shadow-lg border border-cream-300">
+    <a href="#top" title="回到頂部進度卡" class="w-10 h-10 rounded-full flex items-center justify-center text-forest-900 hover:bg-limeaccent-400 transition-colors font-bold text-sm">
+      ↑
+    </a>
+    <button onclick="openMermaidLightbox()" title="全螢幕檢視流程圖" class="w-10 h-10 rounded-full flex items-center justify-center text-forest-900 hover:bg-forest-100 transition-colors text-sm">
+      🗺️
+    </button>
+    <a href="#section-pnl" title="跳轉至財務槓桿模擬" class="w-10 h-10 rounded-full flex items-center justify-center text-forest-900 hover:bg-forest-100 transition-colors text-sm">
+      📊
+    </a>
+    <a href="#section-creator" title="關於 TONY 楊文澤顧問" class="w-10 h-10 rounded-full flex items-center justify-center text-forest-900 hover:bg-forest-100 transition-colors text-sm">
+      👨‍🏫
+    </a>
+  </aside>
+
+  <!-- ==================== HERO 主視覺區 + 右側深色學習進度卡 ==================== -->
+  <main id="top" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-20">
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start pt-2 pb-14 border-b border-cream-300">
+      
+      <!-- 左欄：核心宣言與行動按鈕 (佔 7 欄) -->
+      <div class="lg:col-span-7 space-y-6 pt-2">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-forest-100 text-forest-700 text-xs font-extrabold tracking-wider uppercase">
+          <span>OUTCOMES OVER COPILOTS · YC STARTUP SCHOOL 創業實戰指南</span>
+        </div>
+
+        <h1 class="text-3xl sm:text-5xl font-black text-forest-950 tracking-tight leading-[1.22]">
+          先交付完整服務成果，<br />
+          再啟動<span class="lime-highlight">非線性 AI 營運槓桿。</span>
+        </h1>
+
+        <p class="text-base sm:text-lg text-stone-600 leading-relaxed">
+          由 Y Combinator 客座合夥人 <strong class="text-forest-900 font-bold">Charlie Warren</strong> 深度拆解：未來十年最具規模的企業將不再只是純軟體（SaaS）公司，而是從零重構的 <strong class="text-forest-900 font-bold">AI 原生服務公司（AI-Native Services）</strong>。在稅務、審計、法律、保險與醫療法規等<strong class="text-forest-700">數兆美元市場</strong>中，以人類專家為信任介面、AI 為底層槓桿，跨越傳統服務業 30% 毛利天花板，邁向 <strong class="text-forest-900 underline decoration-limeaccent-400 decoration-4">50%+ 高毛利規模化閉環</strong>。
+        </p>
+
+        <!-- 核心數據快覽小卡 -->
+        <div class="grid grid-cols-3 gap-3 pt-1">
+          <div class="bg-white/90 border border-cream-200 rounded-2xl p-3.5 shadow-sm">
+            <div class="text-[11px] font-bold text-stone-500 uppercase">目標市場規模 (TAM)</div>
+            <div class="text-xl sm:text-2xl font-black text-forest-900 mt-0.5">2–3x <span class="text-xs font-bold text-forest-700">於純軟體</span></div>
+            <div class="text-[11px] text-stone-500 mt-0.5">切入逾 $6.8 兆專業服務支出</div>
+          </div>
+          <div class="bg-white/90 border border-cream-200 rounded-2xl p-3.5 shadow-sm">
+            <div class="text-[11px] font-bold text-stone-500 uppercase">目標毛利率門檻</div>
+            <div class="text-xl sm:text-2xl font-black text-forest-700 mt-0.5">50%+ <span class="text-xs font-bold text-stone-500">vs 傳統30%</span></div>
+            <div class="text-[11px] text-stone-500 mt-0.5">產品越成熟 COGS 持續下降</div>
+          </div>
+          <div class="bg-white/90 border border-cream-200 rounded-2xl p-3.5 shadow-sm">
+            <div class="text-[11px] font-bold text-stone-500 uppercase">頭號生存殺手</div>
+            <div class="text-xl sm:text-2xl font-black text-rose-700 mt-0.5">品質變異 <span class="text-xs font-bold text-stone-500">Variance</span></div>
+            <div class="text-[11px] text-stone-500 mt-0.5">比稍慢或稍貴更快導致流失</div>
+          </div>
+        </div>
+
+        <!-- 三顆膠囊行動按鈕 (完全呼應附件按鈕設計) -->
+        <div class="flex flex-wrap items-center gap-3 pt-2">
+          <a href="#section-pillars" class="inline-flex items-center gap-2 px-5 py-3.5 rounded-2xl bg-forest-900 text-white font-bold text-sm hover:bg-forest-800 transition-all shadow-md hover:shadow-lg">
+            <span>📚</span> 循序研讀十一大觀點 ↓
+          </a>
+          <a href="#section-pnl" class="inline-flex items-center gap-2 px-5 py-3.5 rounded-2xl bg-forest-700 text-white font-bold text-sm hover:bg-forest-600 transition-all shadow-md">
+            <span>🚀</span> 啟動 P&amp;L 營運槓桿模擬
+          </a>
+          <a href="#section-architecture" class="inline-flex items-center gap-2 px-5 py-3.5 rounded-2xl bg-white text-forest-900 border border-cream-300 font-bold text-sm hover:bg-cream-100 transition-all shadow-sm">
+            <span>🗺️</span> 全景 Mermaid 流程圖
+          </a>
+        </div>
+      </div>
+
+      <!-- 右欄：深墨綠「十一大觀點學習進度卡」 (完全復刻附件右側黑綠卡片風格) -->
+      <div class="lg:col-span-5">
+        <div class="bg-forest-900 text-white rounded-3xl p-6 sm:p-7 shadow-2xl border border-forest-800">
+          <div class="flex items-center justify-between gap-2 pb-4 border-b border-white/10">
+            <div>
+              <div class="text-[10px] font-mono font-bold tracking-widest uppercase text-limeaccent-400">
+                ELEVEN YC PLAYBOOK PILLARS
+              </div>
+              <h2 class="text-lg sm:text-xl font-black tracking-tight mt-0.5">
+                AI 原生服務創業十一力進度
+              </h2>
+            </div>
+            <div id="progress-badge" class="px-3 py-1 rounded-full bg-limeaccent-400 text-forest-950 font-extrabold text-xs whitespace-nowrap">
+              3/11 觀點完成
+            </div>
+          </div>
+
+          <!-- 進度條 -->
+          <div class="w-full h-1.5 bg-white/10 rounded-full overflow-hidden mt-3 mb-4">
+            <div id="progress-bar" class="h-full bg-limeaccent-400 transition-all duration-300" style="width: 27%"></div>
+          </div>
+
+          <!-- 11 項觀點清單 (可捲動與點擊跳轉/打勾) -->
+          <div id="hero-pillar-list" class="space-y-2.5 max-h-[390px] overflow-y-auto pr-1.5 custom-scroll">
+            <!-- 由 JS 動態渲染 -->
+          </div>
+
+          <div class="mt-4 pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs text-stone-400">
+            <span>進度自動儲存・點擊標題跳轉定位</span>
+            <div class="flex items-center gap-3">
+              <button onclick="resetProgress()" class="text-stone-400 hover:text-white transition-colors">重置進度</button>
+              <button onclick="markAllRead()" class="text-limeaccent-400 hover:underline font-bold">全部標記完成</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 01: 顧問總架構與 Mermaid 互動流程藍圖 ==================== -->
+    <section id="section-architecture" class="pt-14 pb-16 border-b border-cream-300">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+        <div>
+          <div class="text-xs font-mono font-extrabold tracking-widest text-forest-700 uppercase">
+            SECTION 01 · MASTER ARCHITECTURE &amp; MERMAID WORKFLOWS
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-black text-forest-950 mt-1">
+            AI 原生服務總架構與關鍵決策流程圖（支援點擊無段放大）
+          </h2>
+        </div>
+        <div class="inline-flex items-center gap-2 text-xs font-bold text-forest-700 bg-forest-100 px-3.5 py-2 rounded-xl">
+          <span>🔍 提示：</span> 點擊任一流程圖或右上角「放大檢視」即可開啟全螢幕縮放與拖曳模式
+        </div>
+      </div>
+
+      <!-- 流程圖切換頁籤 -->
+      <div class="flex flex-wrap gap-2 mb-6">
+        <button onclick="switchMermaidTab(0)" id="m-tab-0" class="px-4 py-2.5 rounded-xl text-sm font-bold transition-all bg-forest-900 text-white shadow-sm">
+          01｜人機協作服務交付閉環（觀點一、四、五、六）
+        </button>
+        <button onclick="switchMermaidTab(1)" id="m-tab-1" class="px-4 py-2.5 rounded-xl text-sm font-bold transition-all bg-white text-stone-700 border border-cream-300 hover:bg-cream-100">
+          02｜黃金市場篩選與 Sam Altman 測試決策樹（觀點二、三）
+        </button>
+        <button onclick="switchMermaidTab(2)" id="m-tab-2" class="px-4 py-2.5 rounded-xl text-sm font-bold transition-all bg-white text-stone-700 border border-cream-300 hover:bg-cream-100">
+          03｜避開早期需求陷阱與非線性規模化路徑（觀點七～十一）
+        </button>
+      </div>
+
+      <!-- Mermaid 圖表展示主卡片 -->
+      <div class="bg-white rounded-3xl border border-cream-300 shadow-sm overflow-hidden">
+        <!-- 圖表工具列 -->
+        <div class="px-6 py-4 bg-cream-50 border-b border-cream-200 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 id="mermaid-current-title" class="font-extrabold text-forest-900 text-base sm:text-lg">
+              人機協作服務交付閉環：人是信任介面，AI 產品是規模化槓桿
+            </h3>
+            <p id="mermaid-current-desc" class="text-xs sm:text-sm text-stone-500 mt-0.5">
+              客戶購買的是「最終完成的報稅表、合約或 FDA 申報書」，而非購買軟體帳號自行操作。
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="adjustInlineZoom(-0.15)" class="px-3 py-1.5 rounded-lg bg-white border border-cream-300 text-xs font-bold text-stone-700 hover:bg-cream-100" title="縮小">
+              － 縮小
+            </button>
+            <button onclick="adjustInlineZoom(0)" class="px-3 py-1.5 rounded-lg bg-white border border-cream-300 text-xs font-mono font-bold text-stone-700 hover:bg-cream-100" id="inline-zoom-label">
+              100%
+            </button>
+            <button onclick="adjustInlineZoom(0.15)" class="px-3 py-1.5 rounded-lg bg-white border border-cream-300 text-xs font-bold text-stone-700 hover:bg-cream-100" title="放大">
+              ＋ 放大
+            </button>
+            <button onclick="openMermaidLightbox()" class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-forest-700 text-white text-xs font-bold hover:bg-forest-900 transition-colors shadow-sm">
+              <span>🔍</span> 全螢幕放大拖曳檢視
+            </button>
+          </div>
+        </div>
+
+        <!-- Mermaid SVG 渲染畫布 -->
+        <div class="p-6 sm:p-8 bg-white overflow-x-auto custom-scroll">
+          <div id="mermaid-inline-wrapper" onclick="openMermaidLightbox()" class="mermaid-viewport min-h-[300px] flex items-center justify-center transition-transform duration-200 origin-top">
+            <!-- Mermaid SVG 將動態注入於此 -->
+          </div>
+        </div>
+
+        <!-- 底部關鍵洞察條 -->
+        <div id="mermaid-takeaway" class="px-6 py-3.5 bg-forest-900 text-white text-xs sm:text-sm flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded bg-limeaccent-400 text-forest-950 font-extrabold text-[11px]">YC 核心鐵律</span>
+            <span id="mermaid-takeaway-text">將營運流程視為產品（The Product is an Operation）：像追蹤 DAU 一樣嚴格追蹤案件處理量（Throughput）與交付週期（Cycle Time）。</span>
+          </div>
+          <span class="text-limeaccent-400 font-mono text-xs">點擊圖表任意處可全螢幕縮放 ↗</span>
+        </div>
+      </div>
+
+      <!-- 三大商業模式結構化對照表 -->
+      <div class="mt-10 bg-white rounded-3xl border border-cream-300 shadow-sm overflow-hidden">
+        <div class="px-6 py-5 bg-cream-50 border-b border-cream-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="font-extrabold text-forest-950 text-lg">商業範式深度對照表：傳統服務 vs. SaaS / Copilot vs. AI 原生服務</h3>
+            <p class="text-xs text-stone-500 mt-0.5">點擊下方篩選器可高亮檢視特定營運維度的差異</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button onclick="filterComparisonRows('all')" class="comp-filter-btn px-3 py-1 rounded-full text-xs font-bold bg-forest-900 text-white" data-cat="all">全部維度</button>
+            <button onclick="filterComparisonRows('product')" class="comp-filter-btn px-3 py-1 rounded-full text-xs font-bold bg-cream-200 text-stone-700 hover:bg-cream-300" data-cat="product">交付與產品</button>
+            <button onclick="filterComparisonRows('finance')" class="comp-filter-btn px-3 py-1 rounded-full text-xs font-bold bg-cream-200 text-stone-700 hover:bg-cream-300" data-cat="finance">定價與毛利</button>
+            <button onclick="filterComparisonRows('scale')" class="comp-filter-btn px-3 py-1 rounded-full text-xs font-bold bg-cream-200 text-stone-700 hover:bg-cream-300" data-cat="scale">擴張與護城河</button>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-cream-100/70 text-stone-600 border-b border-cream-200 text-xs uppercase">
+                <th class="py-3.5 px-5 font-extrabold sticky left-0 bg-cream-100 z-10">核心比較維度</th>
+                <th class="py-3.5 px-5 font-extrabold min-w-[200px]">傳統外包服務事務所</th>
+                <th class="py-3.5 px-5 font-extrabold min-w-[200px]">純 SaaS / AI Copilot 工具</th>
+                <th class="py-3.5 px-5 font-extrabold bg-forest-50 text-forest-900 min-w-[240px]">✨ AI 原生服務公司 (YC 範式)</th>
+              </tr>
+            </thead>
+            <tbody id="comparison-table-body" class="divide-y divide-cream-200">
+              <tr data-cat="product" class="hover:bg-cream-50 transition-all">
+                <td class="py-3.5 px-5 font-bold text-forest-950 sticky left-0 bg-white/95 backdrop-blur-sm">銷售與交付標的</td>
+                <td class="py-3.5 px-5 text-stone-600">顧問工時（Billable Hours）與人力專案</td>
+                <td class="py-3.5 px-5 text-stone-600">軟體帳號席位（Seats）或 API Token</td>
+                <td class="py-3.5 px-5 bg-forest-50/60 font-bold text-forest-900">完整的最終服務成果（Finished Outcomes）</td>
+              </tr>
+              <tr data-cat="product" class="hover:bg-cream-50 transition-all">
+                <td class="py-3.5 px-5 font-bold text-forest-950 sticky left-0 bg-white/95 backdrop-blur-sm">客戶操作負擔</td>
+                <td class="py-3.5 px-5 text-stone-600">低（委外交付，但溝通往返冗長）</td>
+                <td class="py-3.5 px-5 text-stone-600">高（客戶需自行學習軟體並審核 AI 輸出）</td>
+                <td class="py-3.5 px-5 bg-forest-50/60 font-bold text-forest-900">極低（人類專家擔任介面，直接驗收成果）</td>
+              </tr>
+              <tr data-cat="finance" class="hover:bg-cream-50 transition-all">
+                <td class="py-3.5 px-5 font-bold text-forest-950 sticky left-0 bg-white/95 backdrop-blur-sm">定價基準邏輯</td>
+                <td class="py-3.5 px-5 text-stone-600">按小時收費或成本加成（Cost-Plus）</td>
+                <td class="py-3.5 px-5 text-stone-600">每人每月訂閱費（$20–$200/月）</td>
+                <td class="py-3.5 px-5 bg-forest-50/60 font-bold text-forest-900">按單位成果計價（每份報稅、每案理賠、每項審批）</td>
+              </tr>
+              <tr data-cat="finance" class="hover:bg-cream-50 transition-all">
+                <td class="py-3.5 px-5 font-bold text-forest-950 sticky left-0 bg-white/95 backdrop-blur-sm">潛在市場規模 (TAM)</td>
+                <td class="py-3.5 px-5 text-stone-600">數兆美元（全球企業人力與外包預算）</td>
+                <td class="py-3.5 px-5 text-stone-600">約 $4,650 億–$5,300 億美元（IT 軟體預算）</td>
+                <td class="py-3.5 px-5 bg-forest-50/60 font-bold text-forest-900">比純軟體大 2–3 倍以上（直接替代人力與外包預算）</td>
+              </tr>
+              <tr data-cat="finance" class="hover:bg-cream-50 transition-all">
+                <td class="py-3.5 px-5 font-bold text-forest-950 sticky left-0 bg-white/95 backdrop-blur-sm">長期毛利率結構</td>
+                <td class="py-3.5 px-5 text-stone-600">約 18% – 30% 封頂</td>
+                <td class="py-3.5 px-5 text-stone-600">約 75% – 85%</td>
+                <td class="py-3.5 px-5 bg-forest-50/60 font-bold text-forest-700">目標 50% – 68%+（隨 AI 營運槓桿持續攀升）</td>
+              </tr>
+              <tr data-cat="scale" class="hover:bg-cream-50 transition-all">
+                <td class="py-3.5 px-5 font-bold text-forest-950 sticky left-0 bg-white/95 backdrop-blur-sm">營收擴張方式</td>
+                <td class="py-3.5 px-5 text-stone-600">線性擴張（營收增加必須等比例招人）</td>
+                <td class="py-3.5 px-5 text-stone-600">純軟體邊際複製（受限於客戶採購席位數）</td>
+                <td class="py-3.5 px-5 bg-forest-50/60 font-bold text-forest-900">非線性擴張（AI 承擔 80%+ 流程，少數專家放大十倍產能）</td>
+              </tr>
+              <tr data-cat="scale" class="hover:bg-cream-50 transition-all">
+                <td class="py-3.5 px-5 font-bold text-forest-950 sticky left-0 bg-white/95 backdrop-blur-sm">核心產品健康指標</td>
+                <td class="py-3.5 px-5 text-stone-600">人員稼動率（Utilization Rate）</td>
+                <td class="py-3.5 px-5 text-stone-600">日活躍用戶（DAU）、席位留存率（NDR）</td>
+                <td class="py-3.5 px-5 bg-forest-50/60 font-bold text-forest-900">處理吞吐量（Throughput）、交付週期（Cycle Time）、零變異率</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 02: 十一大創業觀點互動研讀區 ==================== -->
+    <section id="section-pillars" class="pt-14 pb-16 border-b border-cream-300">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-6">
+        <div>
+          <div class="text-xs font-mono font-extrabold tracking-widest text-forest-700 uppercase">
+            SECTION 02 · ELEVEN CORE ENTREPRENEURIAL INSIGHTS
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-black text-forest-950 mt-1">
+            Charlie Warren 十一大創業觀點全景解析與 YC 實證案例
+          </h2>
+        </div>
+
+        <!-- 關鍵字即時搜尋框 + 階段分類篩選 -->
+        <div class="flex flex-col sm:flex-row sm:items-center gap-2.5">
+          <div class="relative">
+            <input
+              type="text"
+              id="pillar-search-input"
+              oninput="handlePillarSearch(this.value)"
+              placeholder="搜尋觀點、Panacea、COGS..."
+              class="w-full sm:w-56 pl-9 pr-7 py-2 rounded-xl text-xs font-semibold bg-white border border-cream-300 text-forest-950 placeholder:text-stone-400 focus:outline-none focus:border-forest-700 focus:ring-2 focus:ring-forest-700/20"
+            />
+            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-stone-400 text-xs">🔍</span>
+            <button
+              id="clear-search-btn"
+              onclick="clearPillarSearch()"
+              class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-forest-900 text-xs font-bold"
+              title="清除搜尋"
+            >✕</button>
+          </div>
+
+          <div class="flex flex-wrap gap-1.5">
+            <button onclick="filterPillars('all')" class="pillar-cat-btn px-3 py-2 rounded-xl text-xs font-bold bg-forest-900 text-white transition-all" data-pcat="all">全部 (11)</button>
+            <button onclick="filterPillars('strategy')" class="pillar-cat-btn px-3 py-2 rounded-xl text-xs font-bold bg-white text-stone-700 border border-cream-300 hover:bg-cream-100 transition-all" data-pcat="strategy">市場與定位 (1-3)</button>
+            <button onclick="filterPillars('ops')" class="pillar-cat-btn px-3 py-2 rounded-xl text-xs font-bold bg-white text-stone-700 border border-cream-300 hover:bg-cream-100 transition-all" data-pcat="ops">團隊與營運 (4-7)</button>
+            <button onclick="filterPillars('finance')" class="pillar-cat-btn px-3 py-2 rounded-xl text-xs font-bold bg-white text-stone-700 border border-cream-300 hover:bg-cream-100 transition-all" data-pcat="finance">定價與財務 (8-11)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 11 張互動觀點卡片網格 -->
+      <div id="pillars-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- 由 JS 動態生成，包含原文重點、深度補充數據、YC 案例、複製金句與「標記完成」互動按鈕 -->
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 03: 四項市場特徵雷達評估與 Sam Altman 測試器 ==================== -->
+    <section id="section-market" class="pt-14 pb-16 border-b border-cream-300">
+      <div class="mb-8">
+        <div class="text-xs font-mono font-extrabold tracking-widest text-forest-700 uppercase">
+          SECTION 03 · MARKET SELECTION RADAR &amp; SAM ALTMAN TEST
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-black text-forest-950 mt-1">
+          選題診斷工作台：四項市場特徵雷達 × Sam Altman 商業模式測試
+        </h2>
+        <p class="text-sm text-stone-600 mt-1">
+          點擊下方預設產業（含 YC 投資案例與反面警訊產業），或拖曳滑桿測試您正在評估的創業題目是否具備 AI 原生服務護城河。
+        </p>
+      </div>
+
+      <!-- 預設產業快速載入按鈕 (支援動態點擊選中態) -->
+      <div class="flex flex-wrap items-center gap-2 mb-6">
+        <span class="text-xs font-bold text-stone-500 mr-1">一鍵帶入產業範本：</span>
+        <button onclick="loadIndustryPreset('fda')" data-preset="fda" class="preset-btn px-3.5 py-2 rounded-xl text-xs font-bold transition-all bg-forest-900 text-white ring-2 ring-limeaccent-400 shadow-sm">
+          🧬 FDA 醫療法規申報 (YC: Panacea)
+        </button>
+        <button onclick="loadIndustryPreset('legal')" data-preset="legal" class="preset-btn px-3.5 py-2 rounded-xl text-xs font-bold transition-all bg-white text-forest-900 border border-cream-300 hover:bg-cream-100">
+          ⚖️ 企業商務律所 (YC: General Legal)
+        </button>
+        <button onclick="loadIndustryPreset('tax')" data-preset="tax" class="preset-btn px-3.5 py-2 rounded-xl text-xs font-bold transition-all bg-white text-forest-900 border border-cream-300 hover:bg-cream-100">
+          📊 企業稅務與審計申報
+        </button>
+        <button onclick="loadIndustryPreset('mortgage')" data-preset="mortgage" class="preset-btn px-3.5 py-2 rounded-xl text-xs font-bold transition-all bg-white text-forest-900 border border-cream-300 hover:bg-cream-100">
+          🏠 房屋抵押貸款核貸與保險理賠
+        </button>
+        <button onclick="loadIndustryPreset('hvac')" data-preset="hvac" class="preset-btn px-3.5 py-2 rounded-xl text-xs font-bold transition-all bg-rose-50 text-rose-800 border border-rose-200 hover:bg-rose-100">
+          ⚠️ 現場設備維修與實體車隊 (謹慎區)
+        </button>
+        <button onclick="loadIndustryPreset('copywriting')" data-preset="copywriting" class="preset-btn px-3.5 py-2 rounded-xl text-xs font-bold transition-all bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100">
+          ⚠️ 基礎通用文案翻譯 (易商品化陷阱)
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+        <!-- 左側：六維度評分滑桿 -->
+        <div class="lg:col-span-6 bg-white rounded-3xl border border-cream-300 p-6 sm:p-7 shadow-sm flex flex-col justify-between space-y-5">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 id="preset-title" class="font-extrabold text-lg text-forest-950">目前評估：FDA 醫療法規申報 (Panacea 模式)</h3>
+              <span class="text-xs font-mono px-2.5 py-1 rounded-md bg-cream-100 text-stone-600">自訂調整滑桿 1–10 分</span>
+            </div>
+
+            <!-- 滑桿 1 -->
+            <div>
+              <div class="flex justify-between text-xs font-bold mb-1.5">
+                <span class="text-forest-900">1. 委外習慣與低信任切換門檻（原本即已外包，無需改變客戶行為）</span>
+                <span id="val-m1" class="font-mono text-forest-700">9 / 10</span>
+              </div>
+              <input type="range" id="slider-m1" min="1" max="10" value="9" oninput="updateMarketRadar()" class="w-full" />
+            </div>
+
+            <!-- 滑桿 2 -->
+            <div>
+              <div class="flex justify-between text-xs font-bold mb-1.5">
+                <span class="text-forest-900">2. 單一任務標準化程度（單步判斷門檻低，80% 流程可由 AI 自動化）</span>
+                <span id="val-m2" class="font-mono text-forest-700">8 / 10</span>
+              </div>
+              <input type="range" id="slider-m2" min="1" max="10" value="8" oninput="updateMarketRadar()" class="w-full" />
+            </div>
+
+            <!-- 滑桿 3 -->
+            <div>
+              <div class="flex justify-between text-xs font-bold mb-1.5">
+                <span class="text-forest-900">3. 整體工作高智慧門檻（需 AI 模型＋人類專家協作才能交付合格成果）</span>
+                <span id="val-m3" class="font-mono text-forest-700">9 / 10</span>
+              </div>
+              <input type="range" id="slider-m3" min="1" max="10" value="9" oninput="updateMarketRadar()" class="w-full" />
+            </div>
+
+            <!-- 滑桿 4 -->
+            <div>
+              <div class="flex justify-between text-xs font-bold mb-1.5">
+                <span class="text-forest-900">4. 法規監管與法律責任護城河（高合規要求阻擋純軟體隨意跨入）</span>
+                <span id="val-m4" class="font-mono text-forest-700">10 / 10</span>
+              </div>
+              <input type="range" id="slider-m4" min="1" max="10" value="10" oninput="updateMarketRadar()" class="w-full" />
+            </div>
+
+            <!-- 滑桿 5 -->
+            <div>
+              <div class="flex justify-between text-xs font-bold mb-1.5">
+                <span class="text-forest-900">5. Sam Altman 測試（前沿模型變強時，服務更具優勢而非被商品化取代）</span>
+                <span id="val-m5" class="font-mono text-forest-700">9 / 10</span>
+              </div>
+              <input type="range" id="slider-m5" min="1" max="10" value="9" oninput="updateMarketRadar()" class="w-full" />
+            </div>
+
+            <!-- 滑桿 6 -->
+            <div>
+              <div class="flex justify-between text-xs font-bold mb-1.5">
+                <span class="text-forest-900">6. 輕實體資產程度（10=純數位交付高毛利；1=重度依賴實體設備與現場人力）</span>
+                <span id="val-m6" class="font-mono text-forest-700">10 / 10</span>
+              </div>
+              <input type="range" id="slider-m6" min="1" max="10" value="10" oninput="updateMarketRadar()" class="w-full" />
+            </div>
+          </div>
+
+          <!-- 動態診斷結論框 -->
+          <div id="radar-verdict-box" class="p-4 rounded-2xl bg-forest-900 text-white">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-mono uppercase text-limeaccent-400">YC 選題適配度總評分</span>
+              <span id="radar-total-score" class="px-3 py-0.5 rounded-full bg-limeaccent-400 text-forest-950 font-black text-sm">92 / 100 · 極佳黃金賽道</span>
+            </div>
+            <p id="radar-verdict-text" class="text-xs sm:text-sm text-stone-200 mt-2 leading-relaxed">
+              高度符合 YC 四大市場特徵！FDA 法規申報原本即高度仰賴昂貴外部顧問，文件撰寫與交叉比對可高度自動化，但最終簽核具極高法規責任門檻；模型越強，交付週期越短、毛利越高。
+            </p>
+          </div>
+        </div>
+
+        <!-- 右側：Chart.js 雷達圖與六大潛力產業實證表 -->
+        <div class="lg:col-span-6 bg-white rounded-3xl border border-cream-300 p-6 sm:p-7 shadow-sm flex flex-col justify-between">
+          <div class="h-[310px] sm:h-[340px] flex items-center justify-center">
+            <canvas id="marketRadarChart"></canvas>
+          </div>
+
+          <div class="mt-4 pt-4 border-t border-cream-200 grid grid-cols-2 gap-3 text-xs">
+            <div class="p-3 rounded-xl bg-cream-50 border border-cream-200">
+              <div class="font-extrabold text-forest-900">✅ 誠實人力檢視（Honest Check）</div>
+              <p class="text-stone-600 mt-1">保留人類專家必須是為了提供「高價值專業判斷與法規簽核」，絕不能是用人工去修補破爛的產品缺口。</p>
+            </div>
+            <div class="p-3 rounded-xl bg-cream-50 border border-cream-200">
+              <div class="font-extrabold text-forest-900">🚀 Sam Altman 測試核心</div>
+              <p class="text-stone-600 mt-1">當 GPT/Gemini/Claude 下一代模型能力翻倍，你的交付成本應隨之減半，而非客戶直接用 ChatGPT 就能取代你。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 04: 全球市場數據與服務品質變異性衝擊圖表 ==================== -->
+    <section id="section-data" class="pt-14 pb-16 border-b border-cream-300">
+      <div class="mb-8">
+        <div class="text-xs font-mono font-extrabold tracking-widest text-forest-700 uppercase">
+          SECTION 04 · EMPIRICAL MARKET DATA &amp; VARIANCE RETENTION IMPACT
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-black text-forest-950 mt-1">
+          實證數據圖表：數兆美元服務業 TAM 對比 × 服務品質變異性流失曲線
+        </h2>
+        <p class="text-sm text-stone-600 mt-1">
+          補充 2026 年全球產業研究數據（Grand View Research、Precedence Research、Gartner 統計口徑），量化驗證為何服務市場規模遠超純軟體，以及「品質一致性」對留存率的決定性影響。
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <!-- 左圖：全球各垂直服務市場 TAM vs 純 SaaS 市場規模 & 目標毛利率 -->
+        <div class="lg:col-span-7 bg-white rounded-3xl border border-cream-300 p-6 shadow-sm flex flex-col justify-between">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h3 class="font-extrabold text-base sm:text-lg text-forest-950">2026 全球目標服務市場規模 (TAM) vs. 純 SaaS 基準</h3>
+              <p class="text-xs text-stone-500">單位：十億美元 (USD Billion)｜長條為市場規模，折線為 AI 原生化後預估毛利率</p>
+            </div>
+            <div class="flex gap-1.5">
+              <button onclick="switchTamChartMode('tam')" id="btn-tam-mode" class="px-3 py-1 rounded-lg text-xs font-bold bg-forest-900 text-white">垂直產業 TAM</button>
+              <button onclick="switchTamChartMode('margin')" id="btn-margin-mode" class="px-3 py-1 rounded-lg text-xs font-bold bg-cream-100 text-stone-700 hover:bg-cream-200">三種商業模式毛利</button>
+            </div>
+          </div>
+
+          <div class="h-[310px] w-full">
+            <canvas id="tamComparisonChart"></canvas>
+          </div>
+
+          <div class="mt-4 pt-3 border-t border-cream-200 flex flex-wrap items-center justify-between gap-2 text-xs text-stone-500">
+            <span>資料基準：2026 全球法律服務 ($1,098B)、稅務與會計審計 ($740B)、保險經紀與理賠行政 ($1,420B)、醫療行政法規 ($960B)、物流報關貨代 ($1,350B) vs 全球 SaaS ($465B)。</span>
+          </div>
+        </div>
+
+        <!-- 右圖：觀點六「服務品質變異性 (Variance)」對 12 個月客戶留存率之衝擊 -->
+        <div class="lg:col-span-5 bg-white rounded-3xl border border-cream-300 p-6 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800 font-extrabold text-[11px]">觀點六：生死存亡指標</span>
+              <span class="text-xs font-mono text-stone-400">模擬 12 個月企業客戶留存</span>
+            </div>
+            <h3 class="font-extrabold text-base sm:text-lg text-forest-950 mt-1.5">
+              為何「品質變異（Variance）」比慢或貴更致命？
+            </h3>
+            <p class="text-xs text-stone-500 mt-0.5">
+              點擊下方情境切換或比較曲線：客戶一旦發現交付品質忽好忽壞，必須重新人工逐行檢查，信任便會瞬間崩潰。
+            </p>
+          </div>
+
+          <div class="h-[265px] w-full my-3">
+            <canvas id="varianceChart"></canvas>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-cream-50 border border-cream-200 text-xs text-stone-700 leading-relaxed">
+            <strong class="text-forest-900">Charlie Warren 原話精髓：</strong>「客戶因為服務品質不穩定（Variance）而開除你的速度，遠比你交付稍慢一點、或價格比傳統對手稍貴一點還要快得多。」
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 05: P&L 損益與 AI 營運槓桿互動模擬器 ==================== -->
+    <section id="section-pnl" class="pt-14 pb-10">
+      <div class="mb-8">
+        <div class="text-xs font-mono font-extrabold tracking-widest text-forest-700 uppercase">
+          SECTION 05 · INTERACTIVE P&amp;L &amp; AI OPERATING LEVERAGE SIMULATOR
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-black text-forest-950 mt-1">
+          P&amp;L 損益表與 AI 營運槓桿模擬器（觀點五、八、九、十實戰演練）
+        </h2>
+        <p class="text-sm text-stone-600 mt-1">
+          從創業第一天盯緊三項 COGS（模型成本、雲端基建、Human-in-the-loop 人力成本）。拖曳下方參數，即時對比「AI 原生服務按成果計價」與「傳統事務所線性人力擴張」的毛利率與營業利益差距！
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <!-- 左側：互動參數控制台 -->
+        <div class="lg:col-span-5 bg-forest-900 text-white rounded-3xl p-6 sm:p-7 shadow-xl space-y-5">
+          <div class="flex items-center justify-between border-b border-white/10 pb-3">
+            <div>
+              <span class="text-[11px] font-mono uppercase text-limeaccent-400">UNIT ECONOMICS &amp; COGS CONTROL</span>
+              <h3 class="text-lg font-black">營運與定價參數設定</h3>
+            </div>
+            <button onclick="resetPnlSimulator()" class="px-3 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold text-limeaccent-300 transition-colors">
+              重置預設值
+            </button>
+          </div>
+
+          <!-- 三階段成長情境快捷切換 -->
+          <div class="space-y-1.5">
+            <div class="text-[11px] font-bold text-stone-400">快速切換企業演進階段：</div>
+            <div class="grid grid-cols-3 gap-1.5">
+              <button onclick="applyPnlScenario('pilot')" id="pnl-scen-pilot" class="pnl-scen-btn px-2.5 py-2 rounded-xl text-[11px] font-bold bg-white/10 text-stone-300 hover:bg-white/20 transition-all">
+                🌱 早期試點期
+              </button>
+              <button onclick="applyPnlScenario('growth')" id="pnl-scen-growth" class="pnl-scen-btn px-2.5 py-2 rounded-xl text-[11px] font-bold bg-limeaccent-400 text-forest-950 shadow-sm transition-all">
+                🚀 規模成長期
+              </button>
+              <button onclick="applyPnlScenario('mature')" id="pnl-scen-mature" class="pnl-scen-btn px-2.5 py-2 rounded-xl text-[11px] font-bold bg-white/10 text-stone-300 hover:bg-white/20 transition-all">
+                🏆 成熟高槓桿
+              </button>
+            </div>
+          </div>
+
+          <!-- 參數 1：每月交付案件數 -->
+          <div>
+            <div class="flex justify-between text-xs font-bold mb-1.5">
+              <span>每月交付成果案件量 (Throughput)</span>
+              <span id="pnl-vol-label" class="font-mono text-limeaccent-400 text-sm">250 件 / 月</span>
+            </div>
+            <input type="range" id="pnl-vol" min="20" max="800" step="10" value="250" oninput="updatePnlSim()" class="w-full" />
+          </div>
+
+          <!-- 參數 2：單件成果定價 -->
+          <div>
+            <div class="flex justify-between text-xs font-bold mb-1.5">
+              <span>單件服務成果定價 (Outcome Price)</span>
+              <span id="pnl-price-label" class="font-mono text-limeaccent-400 text-sm">$2,400 / 件</span>
+            </div>
+            <input type="range" id="pnl-price" min="500" max="8000" step="100" value="2400" oninput="updatePnlSim()" class="w-full" />
+          </div>
+
+          <!-- 參數 3：AI 產品成熟度（自動化比例） -->
+          <div>
+            <div class="flex justify-between text-xs font-bold mb-1.5">
+              <span>AI 產品自動化覆蓋率 (決定專家每案耗時)</span>
+              <span id="pnl-auto-label" class="font-mono text-limeaccent-400 text-sm">80% (專家僅需 3.2 小時/件)</span>
+            </div>
+            <input type="range" id="pnl-auto" min="20" max="95" step="5" value="80" oninput="updatePnlSim()" class="w-full" />
+            <div class="text-[11px] text-stone-400 mt-1">註：傳統純人工完成同一案件基準耗時為 16 小時（專家時薪成本 $110/hr）</div>
+          </div>
+
+          <!-- 參數 4：單件 AI 模型推論與雲端 Hosting 成本 -->
+          <div>
+            <div class="flex justify-between text-xs font-bold mb-1.5">
+              <span>單件 AI 模型 API + 雲端 Hosting 成本</span>
+              <span id="pnl-token-label" class="font-mono text-limeaccent-400 text-sm">$95 / 件</span>
+            </div>
+            <input type="range" id="pnl-token" min="15" max="450" step="5" value="95" oninput="updatePnlSim()" class="w-full" />
+          </div>
+
+          <!-- 參數 5：每月固定營業費用 OPEX -->
+          <div>
+            <div class="flex justify-between text-xs font-bold mb-1.5">
+              <span>每月固定營業費用 OPEX (研發 R&amp;D + 銷售 G&amp;A)</span>
+              <span id="pnl-opex-label" class="font-mono text-limeaccent-400 text-sm">$140,000 / 月</span>
+            </div>
+            <input type="range" id="pnl-opex" min="40000" max="400000" step="10000" value="140000" oninput="updatePnlSim()" class="w-full" />
+          </div>
+
+          <!-- 負毛利/高毛利動態警示燈 -->
+          <div id="pnl-alert-banner" class="p-3.5 rounded-2xl bg-white/10 border border-limeaccent-400/40 text-xs leading-relaxed">
+            <!-- JS 動態更新 -->
+          </div>
+        </div>
+
+        <!-- 右側：即時 P&L 財務指標卡 + 雙曲線槓桿圖表 -->
+        <div class="lg:col-span-7 flex flex-col justify-between space-y-6">
+          <!-- 四張核心財務指標卡 -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+            <div class="bg-white rounded-2xl p-4 border border-cream-300 shadow-sm">
+              <div class="text-[11px] font-bold text-stone-500">月營業收入 (Revenue)</div>
+              <div id="kpi-rev" class="text-xl font-black text-forest-950 font-mono mt-1">$600,000</div>
+              <div id="kpi-staff" class="text-[11px] text-forest-700 font-bold mt-1">僅需 5 位專家在環</div>
+            </div>
+            <div class="bg-white rounded-2xl p-4 border border-cream-300 shadow-sm">
+              <div class="text-[11px] font-bold text-stone-500">直接交付成本 (COGS)</div>
+              <div id="kpi-cogs" class="text-xl font-black text-stone-800 font-mono mt-1">$111,750</div>
+              <div id="kpi-unit-cogs" class="text-[11px] text-stone-500 mt-1">單件成本 $447</div>
+            </div>
+            <div class="bg-white rounded-2xl p-4 border-2 border-forest-700 shadow-sm">
+              <div class="text-[11px] font-bold text-forest-700">AI 原生毛利率</div>
+              <div id="kpi-gm" class="text-2xl font-black text-forest-700 font-mono mt-0.5">81.4%</div>
+              <div id="kpi-trad-gm" class="text-[11px] text-stone-500 mt-0.5">傳統人工僅 26.7%</div>
+            </div>
+            <div class="bg-white rounded-2xl p-4 border border-cream-300 shadow-sm">
+              <div class="text-[11px] font-bold text-stone-500">月營業利益 (Op Income)</div>
+              <div id="kpi-opinc" class="text-xl font-black text-emerald-700 font-mono mt-1">+$348,250</div>
+              <div id="kpi-opmargin" class="text-[11px] text-stone-500 mt-1">營業利益率 58.0%</div>
+            </div>
+          </div>
+
+          <!-- 非線性擴張與 COGS 結構圖表 -->
+          <div class="bg-white rounded-3xl border border-cream-300 p-6 shadow-sm flex-1 flex flex-col justify-between">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div>
+                <h4 class="font-extrabold text-forest-950 text-base">非線性規模化曲線：隨案件量成長的營業利益對比</h4>
+                <p class="text-xs text-stone-500">實線：AI 原生服務公司（高營運槓桿） vs. 虛線：傳統人力事務所（線性加人成本）</p>
+              </div>
+              <div class="text-xs font-mono bg-forest-50 text-forest-800 px-3 py-1 rounded-lg font-bold" id="kpi-rpe">
+                年化人均產值：$1.44M / 專家
+              </div>
+            </div>
+
+            <div class="h-[260px] w-full">
+              <canvas id="pnlLeverageChart"></canvas>
+            </div>
+
+            <!-- 三項 COGS 拆解進度條 -->
+            <div class="mt-4 pt-4 border-t border-cream-200">
+              <div class="flex items-center justify-between text-xs font-bold text-stone-600 mb-2">
+                <span>單件 COGS 成本結構拆解（觀點九：每一項都必須有量化指標、趨勢線與負責人）</span>
+                <span id="cogs-breakdown-label" class="font-mono text-forest-900">人力 78% ｜ 模型與雲端 22%</span>
+              </div>
+              <div class="w-full h-3 bg-cream-200 rounded-full overflow-hidden flex">
+                <div id="bar-human-cogs" class="bg-forest-700 h-full transition-all duration-300" style="width: 78%" title="Human-in-the-loop 人力成本"></div>
+                <div id="bar-ai-cogs" class="bg-limeaccent-400 h-full transition-all duration-300" style="width: 22%" title="AI 模型與 Hosting 成本"></div>
+              </div>
+              <div class="flex justify-between text-[11px] text-stone-500 mt-1.5">
+                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-forest-700 inline-block"></span> Human-in-the-loop 專家把關成本</span>
+                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-limeaccent-400 inline-block"></span> AI 模型推論 + 雲端 Hosting 基礎設施成本</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 06: 平台創作者 TONY 楊文澤顧問簡介 ==================== -->
+    <section id="section-creator" class="pt-14 pb-10 border-t border-cream-300 mt-10">
+      <div class="mb-8">
+        <div class="text-xs font-mono font-extrabold tracking-widest text-forest-700 uppercase">
+          SECTION 06 · PLATFORM CREATOR &amp; SENIOR AI CONSULTANT
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-black text-forest-950 mt-1">
+          平台創作者簡介：TONY 楊文澤 老師
+        </h2>
+        <p class="text-sm text-stone-600 mt-1">
+          結合上市科技集團全球品牌行銷歷練、數位轉型創業實戰與生成式 AI 企業賦能經驗，打造可落地的商業實戰學習平台。
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+        <!-- 左側：TONY 顧問形象主卡 (深墨綠學院風) -->
+        <div class="lg:col-span-4 bg-forest-900 text-white rounded-3xl p-6 sm:p-8 shadow-xl border border-forest-800 flex flex-col justify-between">
+          <div>
+            <!-- 頭像與認證徽章 -->
+            <div class="flex flex-col items-center text-center">
+              <div class="relative">
+                <img
+                  src="https://firebasestorage.googleapis.com/v0/b/k16-tony-ai-wisdom-platform.firebasestorage.app/o/assets%2F6av64EOvvqQNAIoXqcPfHC5BBeF3%2F1787580326393_ChatGPT%20Image%202026%E5%B9%B46%E6%9C%8819%E6%97%A5%20%E4%B8%8A%E5%8D%8811_16_14.png?alt=media&token=3c85de41-f36f-46e5-a97a-7bc7eb83a027"
+                  alt="TONY 楊文澤 老師頭像"
+                  onerror="this.onerror=null;this.src='https://placehold.co/240x240/146C5E/D2F366?text=TONY';"
+                  class="w-32 h-32 sm:w-36 sm:h-36 rounded-3xl object-cover border-4 border-limeaccent-400 shadow-lg bg-forest-800"
+                />
+                <span class="absolute -bottom-2.5 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full bg-limeaccent-400 text-forest-950 font-black text-[11px] whitespace-nowrap shadow">
+                  TonyStudio 創辦人
+                </span>
+              </div>
+
+              <h3 class="text-2xl font-black tracking-tight mt-6">
+                TONY 楊文澤 老師
+              </h3>
+
+              <!-- 三大核心定位標籤 -->
+              <div class="flex flex-wrap justify-center gap-1.5 mt-3">
+                <span class="px-3 py-1 rounded-full bg-white/10 text-limeaccent-300 text-xs font-bold">
+                  資深數位行銷科技顧問
+                </span>
+                <span class="px-3 py-1 rounded-full bg-white/10 text-limeaccent-300 text-xs font-bold">
+                  生成式 AI 創作者
+                </span>
+                <span class="px-3 py-1 rounded-full bg-white/10 text-limeaccent-300 text-xs font-bold">
+                  創業導師
+                </span>
+              </div>
+            </div>
+
+            <!-- 現職 Current -->
+            <div class="mt-7 pt-6 border-t border-white/10">
+              <div class="text-[11px] font-mono font-bold uppercase tracking-wider text-limeaccent-400 mb-2.5">
+                現職 CURRENT
+              </div>
+              <ul class="space-y-2 text-sm text-stone-200 font-medium">
+                <li class="flex items-start gap-2">
+                  <span class="text-limeaccent-400 font-bold">▪</span>
+                  <span>龍華科大 數位行銷講師</span>
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="text-limeaccent-400 font-bold">▪</span>
+                  <span>智策慧 品牌行銷科技顧問</span>
+                </li>
+              </ul>
+            </div>
+
+            <!-- 學歷 Education -->
+            <div class="mt-6 pt-5 border-t border-white/10">
+              <div class="text-[11px] font-mono font-bold uppercase tracking-wider text-limeaccent-400 mb-2.5">
+                學歷 EDUCATION
+              </div>
+              <ul class="space-y-2 text-xs sm:text-sm text-stone-300">
+                <li class="flex items-start gap-2">
+                  <span class="text-limeaccent-400 font-bold">▪</span>
+                  <span>台大 EMBA 商學組</span>
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="text-limeaccent-400 font-bold">▪</span>
+                  <span>美國 Arizona State University 互動多媒體設計</span>
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="text-limeaccent-400 font-bold">▪</span>
+                  <span>北科大 工業設計</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="mt-6 pt-4 border-t border-white/10 text-center text-[11px] text-stone-400 font-mono">
+            HUMAN INSIGHT × AI AMPLIFIED
+          </div>
+        </div>
+
+        <!-- 右側：產業經歷與專家授課經歷詳情卡 -->
+        <div class="lg:col-span-8 flex flex-col justify-between gap-6">
+          <!-- 經歷 Experience 卡片 -->
+          <div class="bg-white rounded-3xl border border-cream-300 p-6 sm:p-7 shadow-sm">
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <div class="flex items-center gap-2.5">
+                <span class="w-9 h-9 rounded-xl bg-forest-100 text-forest-700 flex items-center justify-center text-base font-black">🏢</span>
+                <div>
+                  <div class="text-[11px] font-mono font-bold text-forest-700 uppercase">EXECUTIVE EXPERIENCE</div>
+                  <h4 class="text-lg font-black text-forest-950">核心產業與高階管理經歷</h4>
+                </div>
+              </div>
+              <span class="hidden sm:inline-block px-3 py-1 rounded-full bg-cream-100 text-stone-600 text-xs font-bold">
+                跨國品牌 × 新創執行長
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+              <div class="p-4 rounded-2xl bg-cream-50 border border-cream-200">
+                <div class="text-xs font-extrabold text-forest-700 mb-1">創業與企業領航</div>
+                <div class="font-bold text-sm text-forest-950 leading-snug">
+                  脈動心聯股份有限公司
+                </div>
+                <div class="text-xs text-stone-600 mt-1">創辦人暨執行長</div>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-cream-50 border border-cream-200">
+                <div class="text-xs font-extrabold text-forest-700 mb-1">科技集團全球行銷</div>
+                <div class="font-bold text-sm text-forest-950 leading-snug">
+                  宏碁集團建碁 AOPEN
+                </div>
+                <div class="text-xs text-stone-600 mt-1">整合營銷處處長 / 全球品牌行銷總監 / 企業發言人</div>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-cream-50 border border-cream-200">
+                <div class="text-xs font-extrabold text-forest-700 mb-1">產業聯盟領導</div>
+                <div class="font-bold text-sm text-forest-950 leading-snug">
+                  台灣數位看板多媒體聯盟 (DSMA)
+                </div>
+                <div class="text-xs text-stone-600 mt-1">副會長</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 專家授課經歷卡片 -->
+          <div class="bg-white rounded-3xl border border-cream-300 p-6 sm:p-7 shadow-sm flex-1">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div class="flex items-center gap-2.5">
+                <span class="w-9 h-9 rounded-xl bg-limeaccent-400 text-forest-950 flex items-center justify-center text-base font-black">🎓</span>
+                <div>
+                  <div class="text-[11px] font-mono font-bold text-forest-700 uppercase">EXPERT TEACHING &amp; ENTERPRISE AI TRAINING</div>
+                  <h4 class="text-lg font-black text-forest-950">專家授課與企業 AI 內訓經歷</h4>
+                </div>
+              </div>
+              <span class="px-3 py-1 rounded-full bg-forest-50 text-forest-700 text-xs font-extrabold">
+                產官學研全方位實戰賦能
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+              <div class="p-3.5 rounded-2xl border border-cream-200 hover:border-forest-700/50 hover:bg-cream-50/60 transition-colors flex items-start gap-2.5">
+                <span class="px-2 py-0.5 rounded bg-forest-900 text-limeaccent-400 font-mono font-bold text-[11px] shrink-0 mt-0.5">顧問師班</span>
+                <span class="text-stone-700 font-medium">CPC 生產力中心 經營管理顧問師班 / 中小企業成長創價能量 講師</span>
+              </div>
+
+              <div class="p-3.5 rounded-2xl border border-cream-200 hover:border-forest-700/50 hover:bg-cream-50/60 transition-colors flex items-start gap-2.5">
+                <span class="px-2 py-0.5 rounded bg-forest-900 text-limeaccent-400 font-mono font-bold text-[11px] shrink-0 mt-0.5">頂尖大學</span>
+                <span class="text-stone-700 font-medium">台大 EMBA / 長榮 EMBA / 北科大 / 政大 / 世新 業師</span>
+              </div>
+
+              <div class="p-3.5 rounded-2xl border border-cream-200 hover:border-forest-700/50 hover:bg-cream-50/60 transition-colors flex items-start gap-2.5">
+                <span class="px-2 py-0.5 rounded bg-forest-100 text-forest-800 font-mono font-bold text-[11px] shrink-0 mt-0.5">2021</span>
+                <span class="text-stone-700 font-medium">MarTech 行銷科技行銷長認證班 講師</span>
+              </div>
+
+              <div class="p-3.5 rounded-2xl border border-cream-200 hover:border-forest-700/50 hover:bg-cream-50/60 transition-colors flex items-start gap-2.5">
+                <span class="px-2 py-0.5 rounded bg-forest-100 text-forest-800 font-mono font-bold text-[11px] shrink-0 mt-0.5">2021-2025</span>
+                <span class="text-stone-700 font-medium">2021/2024/2025 T大使與產業尖兵 講師</span>
+              </div>
+
+              <div class="p-3.5 rounded-2xl border border-cream-200 hover:border-forest-700/50 hover:bg-cream-50/60 transition-colors flex items-start gap-2.5">
+                <span class="px-2 py-0.5 rounded bg-limeaccent-400 text-forest-950 font-mono font-extrabold text-[11px] shrink-0 mt-0.5">2025-2026</span>
+                <span class="text-stone-800 font-semibold">新光人壽 AI 工具應用 / AI指導員 企業內訓講師</span>
+              </div>
+
+              <div class="p-3.5 rounded-2xl border border-cream-200 hover:border-forest-700/50 hover:bg-cream-50/60 transition-colors flex items-start gap-2.5">
+                <span class="px-2 py-0.5 rounded bg-limeaccent-400 text-forest-950 font-mono font-extrabold text-[11px] shrink-0 mt-0.5">2026</span>
+                <span class="text-stone-800 font-semibold">英業達 流程改造與AI協作 企業內訓講師</span>
+              </div>
+
+              <div class="p-3.5 rounded-2xl border border-cream-200 hover:border-forest-700/50 hover:bg-cream-50/60 transition-colors flex items-start gap-2.5">
+                <span class="px-2 py-0.5 rounded bg-limeaccent-400 text-forest-950 font-mono font-extrabold text-[11px] shrink-0 mt-0.5">2026</span>
+                <span class="text-stone-800 font-semibold">聯經數位 / 阿聰師 / 六角國際 AI商業應用 企業內訓講師</span>
+              </div>
+
+              <div class="p-3.5 rounded-2xl border border-cream-200 hover:border-forest-700/50 hover:bg-cream-50/60 transition-colors flex items-start gap-2.5">
+                <span class="px-2 py-0.5 rounded bg-limeaccent-400 text-forest-950 font-mono font-extrabold text-[11px] shrink-0 mt-0.5">2026</span>
+                <span class="text-stone-800 font-semibold">國軍軍官管理課程 培訓講師</span>
+              </div>
+
+              <div class="sm:col-span-2 p-3.5 rounded-2xl border border-cream-200 hover:border-forest-700/50 hover:bg-cream-50/60 transition-colors flex items-start gap-2.5">
+                <span class="px-2 py-0.5 rounded bg-limeaccent-400 text-forest-950 font-mono font-extrabold text-[11px] shrink-0 mt-0.5">2026</span>
+                <span class="text-stone-800 font-semibold">公寓大廈管理商業同業公會 AI產業應用 企業講師</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== 頁尾與版權宣言 ==================== -->
+  <footer class="bg-forest-950 text-stone-400 py-10 border-t border-forest-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-6">
+      <div class="flex items-center gap-3.5">
+        <img
+          src="https://firebasestorage.googleapis.com/v0/b/k16-tony-ai-wisdom-platform.firebasestorage.app/o/assets%2F6av64EOvvqQNAIoXqcPfHC5BBeF3%2F1785039560457_1.png?alt=media&token=19b27497-4101-4436-bc80-b299741b7984"
+          alt="TonyStudio LOGO"
+          onerror="this.onerror=null;this.src='https://placehold.co/64x64/146C5E/FFFFFF?text=TS';"
+          class="w-10 h-10 rounded-xl object-contain bg-white p-0.5 border border-forest-700"
+        />
+        <div>
+          <div class="text-white font-extrabold text-sm">
+            YC 創業指南：AI 原生服務公司互動實戰報告
+          </div>
+          <div class="text-xs text-stone-400 mt-0.5">
+            資料來源：Y Combinator Startup School｜講者：Charlie Warren (Visiting Partner)
+          </div>
+        </div>
+      </div>
+
+      <div class="text-xs sm:text-sm text-stone-300 font-medium text-center md:text-right">
+        © 2020 TonyStudio. 本學習平台由 <strong class="text-limeaccent-400 font-bold">TONY 楊文澤資深AI科技顧問</strong>設計. All Rights Reserved.
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== 右下角懸浮回到頂部按鈕 & TONY 老師 AI 創業診斷助理按鈕 ==================== -->
+  <button
+    id="back-to-top-btn"
+    onclick="window.scrollTo({ top: 0, behavior: 'smooth' })"
+    title="回到頂部"
+    class="fixed bottom-24 right-6 z-30 w-10 h-10 rounded-full bg-white text-forest-900 border border-cream-300 shadow-lg flex items-center justify-center font-black text-sm opacity-0 pointer-events-none translate-y-2 transition-all duration-200 hover:bg-limeaccent-400"
+  >
+    ↑
+  </button>
+
+  <button onclick="toggleAssistantDrawer()" aria-label="開啟 TONY 老師 AI 創業助理" class="fixed bottom-5 right-5 z-40 flex items-center gap-3 pl-2.5 pr-5 py-2 rounded-full bg-forest-900 text-white shadow-2xl border border-forest-700 hover:bg-forest-800 hover:scale-[1.02] active:scale-[0.99] transition-all group">
+    <img
+      src="https://firebasestorage.googleapis.com/v0/b/k16-tony-ai-wisdom-platform.firebasestorage.app/o/assets%2F6av64EOvvqQNAIoXqcPfHC5BBeF3%2F1787580326393_ChatGPT%20Image%202026%E5%B9%B46%E6%9C%8819%E6%97%A5%20%E4%B8%8A%E5%8D%8811_16_14.png?alt=media&token=3c85de41-f36f-46e5-a97a-7bc7eb83a027"
+      alt="TONY 老師 AI 助理"
+      onerror="this.onerror=null;this.src='https://placehold.co/80x80/146C5E/D2F366?text=TONY';"
+      class="w-10 h-10 rounded-full object-cover border-2 border-limeaccent-400 group-hover:scale-105 transition-transform bg-forest-800"
+    />
+    <div class="text-left">
+      <div class="text-xs sm:text-sm font-black tracking-tight flex items-center gap-1.5">
+        <span>TONY 老師 AI 創業助理</span>
+      </div>
+      <div class="text-[11px] text-limeaccent-400 font-medium">
+        11 項檢核已就緒・點擊諮詢
+      </div>
+    </div>
+  </button>
+
+  <!-- ==================== 全域輕量回饋通知 (Toast) ==================== -->
+  <div id="ui-toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-forest-950 text-white text-xs font-bold shadow-xl border border-limeaccent-400/40 flex items-center gap-2 opacity-0 pointer-events-none transition-all duration-200">
+    <span class="w-2 h-2 rounded-full bg-limeaccent-400"></span>
+    <span id="ui-toast-msg">操作已完成</span>
+  </div>
+
+  <!-- ==================== 懸浮助理互動抽屜 ==================== -->
+  <div id="assistant-drawer" class="fixed bottom-24 right-5 z-50 w-[92vw] sm:w-[410px] bg-white rounded-3xl shadow-2xl border border-cream-300 overflow-hidden hidden animate-panel-in">
+    <div class="bg-forest-900 text-white px-5 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <img
+          src="https://firebasestorage.googleapis.com/v0/b/k16-tony-ai-wisdom-platform.firebasestorage.app/o/assets%2F6av64EOvvqQNAIoXqcPfHC5BBeF3%2F1787580326393_ChatGPT%20Image%202026%E5%B9%B46%E6%9C%8819%E6%97%A5%20%E4%B8%8A%E5%8D%8811_16_14.png?alt=media&token=3c85de41-f36f-46e5-a97a-7bc7eb83a027"
+          alt="TONY 老師頭像"
+          onerror="this.onerror=null;this.src='https://placehold.co/64x64/146C5E/D2F366?text=TONY';"
+          class="w-8 h-8 rounded-full object-cover border border-limeaccent-400"
+        />
+        <div>
+          <div class="font-extrabold text-sm">TONY 老師 × YC 創業診斷助理</div>
+          <div class="text-[11px] text-limeaccent-400">結合 Charlie Warren 11 大法則即時解答</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-1">
+        <button onclick="clearAssistantChat()" title="重置對話" class="text-[11px] text-stone-300 hover:text-white px-2 py-1 rounded-lg hover:bg-white/10">清空</button>
+        <button onclick="toggleAssistantDrawer()" title="關閉 (Esc)" class="text-stone-400 hover:text-white text-lg leading-none px-2">✕</button>
+      </div>
+    </div>
+
+    <div id="assistant-messages" class="p-4 h-64 overflow-y-auto space-y-3 bg-cream-50 text-xs sm:text-sm custom-scroll">
+      <div class="p-3.5 rounded-2xl bg-white border border-cream-200 text-stone-700 shadow-sm leading-relaxed">
+        👋 你好！我是濃縮了 <strong>Charlie Warren 十一項創業法則</strong> 的互動診斷助理。可輸入關鍵字（如：<code class="text-forest-700 font-bold">毛利</code>、<code class="text-forest-700 font-bold">變異性</code>、<code class="text-forest-700 font-bold">團隊</code>），或點選下方常見難題立即診斷：
+      </div>
+    </div>
+
+    <!-- 自由關鍵字提問輸入列 -->
+    <form onsubmit="handleCustomQuestion(event)" class="px-3.5 pt-2.5 pb-1.5 bg-white border-t border-cream-200 flex items-center gap-2">
+      <input
+        type="text"
+        id="assistant-input"
+        placeholder="輸入創業關鍵字查詢 (如: 定價、COGS、併購)..."
+        class="flex-1 px-3 py-2 rounded-xl bg-cream-50 border border-cream-300 text-xs font-medium text-forest-950 focus:outline-none focus:border-forest-700"
+      />
+      <button type="submit" class="px-3.5 py-2 rounded-xl bg-forest-900 text-limeaccent-400 text-xs font-extrabold hover:bg-forest-800 transition-colors shrink-0">
+        提問
+      </button>
+    </form>
+
+    <div class="px-3.5 pb-3.5 pt-1.5 bg-white space-y-1.5">
+      <div class="text-[11px] font-bold text-stone-400 px-1">快速點擊常見決策難題：</div>
+      <div class="flex flex-wrap gap-1.5">
+        <button onclick="askAssistant('trap')" class="px-2.5 py-1.5 rounded-xl bg-cream-100 hover:bg-forest-100 text-forest-900 text-[11px] font-bold transition-colors text-left">
+          🚨 初期很多 Pilot 試點該全接嗎？
+        </button>
+        <button onclick="askAssistant('buy')" class="px-2.5 py-1.5 rounded-xl bg-cream-100 hover:bg-forest-100 text-forest-900 text-[11px] font-bold transition-colors text-left">
+          🏢 買傳統事務所導入 AI 更快？
+        </button>
+        <button onclick="askAssistant('pricing')" class="px-2.5 py-1.5 rounded-xl bg-cream-100 hover:bg-forest-100 text-forest-900 text-[11px] font-bold transition-colors text-left">
+          💰 為何不能按工時或成本加成？
+        </button>
+        <button onclick="askAssistant('cases')" class="px-2.5 py-1.5 rounded-xl bg-cream-100 hover:bg-forest-100 text-forest-900 text-[11px] font-bold transition-colors text-left">
+          🌟 Panacea 與 General Legal 案例
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 全螢幕 MERMAID 放大與拖曳檢視器 (LIGHTBOX MODAL) ==================== -->
+  <div id="mermaid-lightbox" class="fixed inset-0 z-50 bg-forest-950/85 backdrop-blur-sm hidden flex-col">
+    <!-- 頂部控制列 -->
+    <div class="px-4 sm:px-6 py-3.5 bg-forest-900 text-white border-b border-white/10 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <div class="text-[10px] font-mono uppercase text-limeaccent-400">INTERACTIVE DIAGRAM VIEWER · 滾輪縮放 / 按住拖曳平移</div>
+        <h3 id="lightbox-title" class="font-extrabold text-sm sm:text-base">流程圖全螢幕檢視</h3>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="zoomModal(-0.25)" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold">－ 縮小</button>
+        <span id="modal-zoom-level" class="font-mono text-xs font-bold px-2.5 py-1 rounded bg-black/30 text-limeaccent-400">130%</span>
+        <button onclick="zoomModal(0.25)" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold">＋ 放大</button>
+        <button onclick="resetModalTransform()" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold">重置置中</button>
+        <button onclick="closeMermaidLightbox()" class="ml-2 px-4 py-1.5 rounded-xl bg-limeaccent-400 text-forest-950 font-extrabold text-xs hover:bg-limeaccent-300">
+          ✕ 關閉檢視
+        </button>
+      </div>
+    </div>
+
+    <!-- 可拖曳與滾輪縮放的畫布區 -->
+    <div id="lightbox-stage" class="flex-1 overflow-hidden relative bg-cream-50 flex items-center justify-center grab-canvas">
+      <div id="lightbox-svg-holder" class="transition-transform duration-75 ease-out origin-center p-8">
+        <!-- 高解析 SVG 注入處 -->
+      </div>
+      <div class="absolute bottom-4 left-1/2 -translate-x-1/2 px-4 py-2 rounded-full bg-forest-900/90 text-white text-xs font-medium pointer-events-none shadow-lg">
+        🖱️ 使用滑鼠滾輪自由放大縮小（50%–350%），按住左鍵或手指滑動即可拖曳瀏覽細節
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 報告來源與補充背景說明 MODAL ==================== -->
+  <div id="source-modal" class="fixed inset-0 z-50 bg-forest-950/75 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-xl w-full p-6 sm:p-8 shadow-2xl border border-cream-300 space-y-4">
+      <div class="flex items-center justify-between border-b border-cream-200 pb-3">
+        <div>
+          <span class="text-[11px] font-mono font-bold text-forest-700 uppercase">REFERENCE &amp; VERIFIED SOURCES</span>
+          <h3 class="text-xl font-black text-forest-950">報告出處與外部實證資料說明</h3>
+        </div>
+        <button onclick="closeSourceModal()" class="w-8 h-8 rounded-full bg-cream-100 hover:bg-cream-200 flex items-center justify-center font-bold">✕</button>
+      </div>
+      <div class="space-y-3 text-sm text-stone-600 leading-relaxed">
+        <p><strong class="text-forest-900">1. 核心演講來源：</strong>Y Combinator Startup School 專題《How to Build an AI-Native Services Company》，由 YC 客座合夥人 <strong>Charlie Warren</strong> 主講（同時呼應 YC Requests for Startups 中關於 AI-Native Agencies / Service Companies 之投資主題）。</p>
+        <p><strong class="text-forest-900">2. YC 代表投資案例補充：</strong></p>
+        <ul class="list-disc pl-5 space-y-1.5 text-xs sm:text-sm">
+          <li><strong>Panacea (YC S26)</strong>：專注於生物科技與醫療器材的 AI 原生 FDA 法規申報服務，結合前 FDA 資深審查顧問與 AI 平台，打破傳統按小時收費慣例，改按「每項完成的法規研究/申報專案」計價。</li>
+          <li><strong>General Legal</strong>：YC 投資的 AI 原生商務律師事務所，創辦團隊來自頂尖律所 Cooley、Fenwick 及法律科技先驅 Casetext，以固定費用交付合約與法務成果，並創新導入「輪班制度（Shift Work）」大幅壓縮服務交付週期（Cycle Time）。</li>
+        </ul>
+        <p><strong class="text-forest-900">3. 產業市場數據基準：</strong>整合 Grand View Research、Precedence Research 及 Gartner 2025–2026 全球企業軟體支出（SaaS ~$465B–$530B）與全球專業服務市場（法律服務 ~$1.10T、會計稅務審計 ~$740B、商業保險經紀與理賠 ~$1.42T 等）公開統計口徑。</p>
+      </div>
+      <div class="pt-2 text-right">
+        <button onclick="closeSourceModal()" class="px-5 py-2.5 rounded-xl bg-forest-900 text-white text-xs font-bold hover:bg-forest-800">了解，返回互動報告</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT 互動邏輯與圖表引擎 ==================== -->
+  <script>
+    // =========================================================================
+    // 1. 十一大創業觀點完整結構化資料庫 (Charlie Warren @ YC Startup School)
+    // =========================================================================
+    const pillarsData = [
+      {
+        id: 1,
+        num: '01',
+        cat: 'strategy',
+        catLabel: '市場與定位',
+        completed: true,
+        title: '銷售的是服務成果，而不是 AI 輔助工具',
+        subtitle: 'Sell Finished Outcomes, Not AI Copilots',
+        summary: '未來十年部分最具規模的企業將會是從零重構的服務型公司（如保險、律所、審計）。與其賣一套讓客戶自己操作的 AI 工具，不如直接交付完整的最終成果。',
+        bullets: [
+          '稅務、審計、保險、法律及部分醫療服務皆為價值數兆美元的龐大市場，AI 模型突破正打開全新切入窗口。',
+          '客戶不想再多買一套需要教育訓練的 SaaS 帳號，他們真正想要的是「已經完成的報稅申報、審核完畢的合約或理賠結案」。',
+          '從零開始重新建構營運模式，讓 AI 在後台承擔絕大部分繁重工作，直接對最終服務結果負責。'
+        ],
+        metricTag: '核心檢核：客戶付費買到的是「已完成的工作成果」而非軟體席位'
+      },
+      {
+        id: 2,
+        num: '02',
+        cat: 'strategy',
+        catLabel: '市場與定位',
+        completed: true,
+        title: '選擇具備四項黃金特徵的目標市場',
+        subtitle: 'Four Characteristics of Ideal AI-Native Markets',
+        summary: '優先切入客戶原本就習慣外包、單步流程可自動化、整體仍需專家把關，且法規責任能轉化為護城河的市場。',
+        bullets: [
+          '第一，信任切換門檻低：客戶原本就將此工作委外，新創只需取代既有外包商，不必改變客戶行為習慣。',
+          '第二，單一環節專業判斷門檻較低，80% 以上重複性工作流程可由 AI 自動化處理。',
+          '第三，整體交付仍具高度智慧與專業要求，必須結合「AI 模型＋人類專家」才能完成合格服務。',
+          '第四，法規監管成為競爭護城河：法律責任墊高進入門檻（如 YC 投資的 Panacea 結合資深 FDA 法規顧問與 AI 平台）。'
+        ],
+        metricTag: '實證標竿：Panacea (FDA 法規申報顧問 × AI 平台)'
+      },
+      {
+        id: 3,
+        num: '03',
+        cat: 'strategy',
+        catLabel: '市場與定位',
+        completed: true,
+        title: '了解哪些市場值得進入，並通過 Sam Altman 測試',
+        subtitle: 'Market Selection & The Sam Altman Model Tailwind Test',
+        summary: '瞄準稅務、審計、保險、房貸、醫療行政與物流等高潛力領域；避開重度依賴實體設備與現場體力人力的低毛利產業。',
+        bullets: [
+          '運用 Sam Altman 測試法檢視商業模式：當 AI 模型愈來愈強大時，你的服務會因此更具競爭力，還是淪為無差異化、易被取代的商品？',
+          '避開高度依賴實體硬體設備與現場派工的產業，否則將削弱軟體式商業模式原有的高毛利擴張優勢。',
+          '誠實自我檢視：人力的介入究竟是為了提供高價值的專業判斷，還是只是在人工修補產品本身的殘缺？'
+        ],
+        metricTag: '核心檢核：模型每次升級，你的交付成本下降且護城河加深'
+      },
+      {
+        id: 4,
+        num: '04',
+        cat: 'ops',
+        catLabel: '團隊與營運',
+        completed: false,
+        title: '打造具備「產業・AI・營運」三種核心能力的團隊',
+        subtitle: 'Domain Expertise × AI Mastery × Operational Rigor',
+        summary: '對 AI 原生服務公司而言，「營運流程本身就是產品」。優先邀請過去合作過最優秀的夥伴共同創業，補齊鐵三角能力。',
+        bullets: [
+          '產業專業能力（Domain Expertise）：深諳產業潛規則與合規細節，贏得態度謹慎、高度受監管企業客戶的信任。',
+          'AI 模型掌握能力（AI Mastery）：充分理解前沿模型邊界與演進方向，讓系統持續受惠於最新 AI 技術紅利。',
+          '營運管理能力（Operational Excellence）：嚴謹控管服務品質一致性、案件吞吐量（Throughput）、交付週期與 SOP。'
+        ],
+        metricTag: '核心鐵律：The Operation IS the Product（營運流程即產品）'
+      },
+      {
+        id: 5,
+        num: '05',
+        cat: 'ops',
+        catLabel: '團隊與營運',
+        completed: false,
+        title: '人是客戶服務的介面，產品則是規模化成長的槓桿',
+        subtitle: 'Humans as the Interface, Software as the Scaling Lever',
+        summary: '由人類專家直接面對客戶建立信任，透過內部 AI 軟體大幅放大每位員工所能創造的產值，打破人數與營收的線性綁定。',
+        bullets: [
+          '公司的營收成長絕不能只是隨員工人數等比例增加，必須展現非線性的規模化成長（Non-linear Scaling）。',
+          '像純軟體公司緊盯 DAU 一樣，每日追蹤工作處理吞吐量（Throughput）與服務交付週期（Cycle Time），並讓內部專家真心喜愛使用這套工作台。',
+          'YC 標竿案例：AI 原生律所 General Legal（團隊來自 Cooley、Fenwick 及 Casetext）結合內部 AI 與輪班制度，大幅壓縮法律服務交付時間。'
+        ],
+        metricTag: '實證標竿：General Legal 輪班制 × AI 工作台極致壓縮交付週期'
+      },
+      {
+        id: 6,
+        num: '06',
+        cat: 'ops',
+        catLabel: '團隊與營運',
+        completed: false,
+        title: '將服務品質的不一致（變異性）視為攸關企業生存的問題',
+        subtitle: 'Treat Quality Variance as an Existential Threat',
+        summary: '每次交付成果若好壞參差不齊（Variance），將瞬間摧毀客戶信任；客戶因品質不穩而解約的速度，遠比稍慢或稍貴更快。',
+        bullets: [
+          '服務品質變異性（Variance）是指同一套服務每次交付給客戶的水準缺乏可預期的一致性。',
+          '相較於交付速度略慢，或定價比傳統競爭對手稍高，客戶更無法容忍品質忽高忽低（因為客戶得花雙倍時間重新逐一檢查）。',
+          '必須透過嚴格的自動化檢核閘門（Eval Gates）與專家覆核 SOP，將輸出變異壓至趨近於零。'
+        ],
+        metricTag: '頭號殺手：品質變異（Variance）造成的客戶流失率遠高於價格因素'
+      },
+      {
+        id: 7,
+        num: '07',
+        cat: 'ops',
+        catLabel: '團隊與營運',
+        completed: false,
+        title: '避免陷入創業早期的市場需求陷阱',
+        subtitle: 'Avoid the Early Market Demand & Pilot Trap',
+        summary: '產品尚未成熟前很容易簽下大量試點（Pilots），但過多早期需求會迫使團隊淪為純人力救火隊，徹底失去打造 AI 原生槓桿的初衷。',
+        bullets: [
+          '創業初期應刻制慾望，將試點合作客戶嚴格控制在少數幾家（3–5 家），銷售的是完整成果而非軟體帳號——試點服務本身就是產品。',
+          '切忌過早將平庸流程僵化標準化；應透過早期試點找出「AI 真正能帶來獨特十倍優勢」的關鍵環節，而非只自動化顯而易見的表面工作。',
+          '一旦鎖定最具槓桿效應的核心瓶頸環節，立即集中工程火力加速產品化開發。'
+        ],
+        metricTag: '行動準則：早期試點嚴控少數幾家，找出獨特 AI 槓桿後再踩油門擴張'
+      },
+      {
+        id: 8,
+        num: '08',
+        cat: 'finance',
+        catLabel: '定價與財務',
+        completed: false,
+        title: '以人力成本作為競爭基準，以服務價值作為定價依據',
+        subtitle: 'Benchmark Against Human Labor, Price on Outcome Value',
+        summary: '真正的競爭對手不是其他 SaaS 軟體，而是客戶原本支付的內部人力薪資或外部事務所帳單；採用「單位服務成果」計價最能對齊雙方利益。',
+        bullets: [
+          '以單位成果計價（Per-Outcome Pricing）最清晰簡潔：如每完成一份報稅申報、每處理一件保險理賠、每審結一筆房貸案件。',
+          '實證案例：Panacea 依據「每一項完成的研究專案」收費，而非按顧問工時收費，讓交付越快、雙方獲益越高。',
+          '嚴禁採用成本加成定價法（Cost-Plus，會永久鎖死獲利空間），也不要單純靠低價搶客，避免被市場貼上廉價次級替代品標籤。'
+        ],
+        metricTag: '定價鐵律：按「每單位完成成果」定價，拒絕按工時或成本加成計價'
+      },
+      {
+        id: 9,
+        num: '09',
+        cat: 'finance',
+        catLabel: '定價與財務',
+        completed: false,
+        title: '從創業第一天開始，高度重視直接服務交付成本（COGS）',
+        subtitle: 'Obsess Over Three Core COGS Components from Day One',
+        summary: '嚴密量化並追蹤 AI 模型推論、雲端基礎設施、以及參與流程的專家工時三大直接成本，對零毛利或負毛利專案保持高度警覺。',
+        bullets: [
+          'AI 原生服務三大 COGS：(1) AI 模型 API 使用成本、(2) 雲端主機與基建成本、(3) 參與服務交付的 Human-in-the-loop 人力成本。',
+          '每一項成本都必須建立明確量化指標、長期下降趨勢線，並指定專責負責人盯盤。',
+          '投資人與資本市場會比創業者預期更早檢視「營業利益（Operating Income = 營收 - COGS - OPEX）」，不可長期依賴虧損試點。'
+        ],
+        metricTag: '財務紀律：三大 COGS 皆須具備量化數據、長期趨勢追蹤與專責 Owner'
+      },
+      {
+        id: 10,
+        num: '10',
+        cat: 'finance',
+        catLabel: '定價與財務',
+        completed: false,
+        title: '押注 AI 所帶來的長期營運槓桿（邁向 50%+ 毛利率）',
+        subtitle: 'Bet on AI Operating Leverage: 2-3x TAM with 50%+ Gross Margin',
+        summary: '核心商業假設在於：隨著產品愈趨成熟，單案交付成本將持續下降，在比純軟體大 2–3 倍的兆元級市場中實現 50% 以上高毛利。',
+        bullets: [
+          '傳統服務型公司毛利率上限約在 30% 左右；純 SaaS 與 AI Agent 雖毛利更高，但面臨的整體潛在市場（TAM）相對較小。',
+          'AI 原生服務公司的黃金交叉點：切入比軟體大 2 至 3 倍的服務預算池，並憑藉自動化槓桿突破 50%+ 毛利率。',
+          '創業者必須向市場與投資人提出一條合理、可被數據驗證的分階段毛利爬坡路徑。'
+        ],
+        metricTag: '黃金目標：在 2–3 倍於純軟體的超大市場中，達成 50%+ 規模化毛利率'
+      },
+      {
+        id: 11,
+        num: '11',
+        cat: 'finance',
+        catLabel: '定價與財務',
+        completed: false,
+        title: '從零打造企業，而不是透過併購傳統公司進入市場',
+        subtitle: 'Build From Scratch Almost Always Beats Roll-Up Acquisitions',
+        summary: '收購傳統服務公司再硬塞 AI 技術通常是昂貴陷阱；產品市場契合度（PMF）無法靠併購買到，唯有從零重構才能讓流程與產品合而為一。',
+        bullets: [
+          '少數合理的併購例外：僅限於快速取得高法規門檻資產（例如收購持有保險營業執照的殼公司）。',
+          '傳統企業在 KPI 考核（如計費工時）、人才畫像、營運管理與文化慣性上，與 AI 原生公司截然不同，改造阻力極大。',
+          '從零開始重新設計服務動線：「將流程視為產品，也將產品視為流程（Treat the process as the product, and the product as the process）。」'
+        ],
+        metricTag: '終極心法：PMF 無法靠併購取得；將流程視為產品，將產品視為流程'
+      }
+    ];
+
+    // =========================================================================
+    // 2. MERMAID 三大互動流程圖定義與切換/縮放引擎
+    // =========================================================================
+    mermaid.initialize({
+      startOnLoad: false,
+      theme: 'base',
+      securityLevel: 'loose',
+      flowchart: {
+        useMaxWidth: true,
+        htmlLabels: true,
+        curve: 'basis'
+      },
+      themeVariables: {
+        primaryColor: '#EFF6F3',
+        primaryTextColor: '#102221',
+        primaryBorderColor: '#146C5E',
+        lineColor: '#146C5E',
+        secondaryColor: '#FDF4DC',
+        tertiaryColor: '#FAFAF7',
+        fontFamily: '"Plus Jakarta Sans", "Noto Sans TC", sans-serif'
+      }
+    });
+
+    const mermaidBlueprints = [
+      {
+        title: '人機協作服務交付閉環：人是信任介面，AI 產品是規模化槓桿',
+        desc: '客戶購買的是「最終完成的報稅表、合約或 FDA 申報書」，而非購買軟體帳號自行操作。',
+        takeaway: '將營運流程視為產品（The Product is an Operation）：像追蹤 DAU 一樣嚴格追蹤案件處理量（Throughput）與交付週期（Cycle Time）。',
+        code: `flowchart LR
+          A["🏢 企業客戶委託需求<br/>(稅務 / 法律 / 保險 / FDA申報)"] -->|"不賣 SaaS 帳號<br/>按單位成果簽約"| B["👨‍⚖️ 人類專家擔任信任介面<br/>(釐清邊界與合規需求)"]
+          B --> C["🤖 AI 原生工作台自動化引擎<br/>(承擔 80%+ 資料萃取、草擬與交叉比對)"]
+          C --> D{"🛡️ 零變異品質檢核閘門<br/>(Eval Gates & 異常偵測)"}
+          D -->|"發現邊界案例或疑義"| E["🧠 資深領域專家覆核把關<br/>(高價值專業判斷與法規簽核)"]
+          D -->|"標準高信心度通過"| E
+          E -->|"回饋修正數據<br/>降低未來人力耗時"| C
+          E --> F["✅ 交付 100% 完整服務成果<br/>(實現 50%+ 高毛利與高留存)"]
+
+          style A fill:#FAFAF7,stroke:#102221,stroke-width:2px,color:#102221
+          style B fill:#EFF6F3,stroke:#146C5E,stroke-width:2px,color:#102221
+          style C fill:#102221,stroke:#D2F366,stroke-width:2.5px,color:#FFFFFF
+          style D fill:#FDF4DC,stroke:#D97706,stroke-width:2px,color:#78350F
+          style E fill:#EFF6F3,stroke:#146C5E,stroke-width:2px,color:#102221
+          style F fill:#D2F366,stroke:#102221,stroke-width:2.5px,color:#102221`
+      },
+      {
+        title: '黃金市場篩選與 Sam Altman 商業模式測試決策樹',
+        desc: '系統化檢驗創業選題是否具備低切換摩擦、高自動化潛力、法規護城河與模型升級順風。',
+        takeaway: 'Sam Altman 測試核心：當下一代基礎模型能力翻倍時，你的交付毛利應隨之躍升，而非淪為客戶可直接用通用 AI 取代的商品。',
+        code: `flowchart TD
+          S["🎯 候選創業服務市場評估"] --> Q1{"1. 客戶原本就已習慣委外？<br/>(低信任切換門檻)"}
+          Q1 -->|"否：需教育客戶改變行為"| X1["⚠️ 市場推廣阻力高<br/>銷售週期冗長"]
+          Q1 -->|"是：直接取代舊外包商"| Q2{"2. 輕實體資產且非現場體力活？"}
+          Q2 -->|"否：重度依賴硬體設備/現場派工"| X2["🚫 觸發觀點三警訊<br/>毛利率易鎖死在 30% 以下"]
+          Q2 -->|"是：純數位/知識型交付"| Q3{"3. 單步流程易自動化 +<br/>整體具高專業與法規責任？"}
+          Q3 -->|"否：門檻過低無需專家簽核"| X3["⚠️ 缺乏法規護城河<br/>易陷入低價紅海競爭"]
+          Q3 -->|"是：AI 效率 × 專家法規護城河"| Q4{"4. Sam Altman 順風測試：<br/>模型變強時你是否更強？"}
+          Q4 -->|"否：通用模型即可直接取代"| X4["🚫 高度商品化風險"]
+          Q4 -->|"是：COGS 大降、交付更快更準"| WIN["🏆 YC 黃金 AI 原生服務賽道<br/>(如 Panacea / General Legal)"]
+
+          style S fill:#102221,stroke:#102221,color:#FFFFFF
+          style WIN fill:#D2F366,stroke:#102221,stroke-width:2.5px,color:#102221
+          style X1 fill:#FEF3C7,stroke:#D97706,color:#78350F
+          style X2 fill:#FFE4E6,stroke:#E11D48,color:#881337
+          style X3 fill:#FEF3C7,stroke:#D97706,color:#78350F
+          style X4 fill:#FFE4E6,stroke:#E11D48,color:#881337`
+      },
+      {
+        title: '避開早期需求陷阱與邁向 50%+ 毛利的規模化演進路徑',
+        desc: '從初期嚴控 3–5 家試點、拒絕併購舊事務所，到盯緊三大 COGS 釋放非線性營運槓桿。',
+        takeaway: '從零打造（Build from Scratch）並嚴控早期試點數量，才能把工程資源集中在開發最具十倍槓桿的內部 AI 工具上。',
+        code: `flowchart LR
+          P1["🌱 階段一：從零打造與嚴選試點<br/>• 拒絕收購傳統事務所(除牌照外)<br/>• 嚴控 3-5 家高品質試點客戶"] --> P2["🔬 階段二：鎖定獨特 AI 槓桿點<br/>• 拒絕淪為純人工救火隊<br/>• 找出關鍵瓶頸並打磨零變異 SOP"]
+          P2 --> P3["💰 階段三：成果定價與 COGS 盯盤<br/>• 按每單位完成成果定價<br/>• 量化追蹤模型/雲端/專家工時"]
+          P3 --> P4["🚀 階段四：非線性規模化擴張<br/>• 人均服務產值放大 5-10 倍<br/>• 跨越 50%+ 毛利率與高營業利益"]
+
+          P1 -.->|"❌ 錯誤捷徑：簽過多試點或買舊公司"| TRAP["💥 早期需求與文化衝突陷阱<br/>被迫靠大量人力硬撐，毛利退回 25%"]
+
+          style P1 fill:#EFF6F3,stroke:#146C5E,stroke-width:2px,color:#102221
+          style P2 fill:#EFF6F3,stroke:#146C5E,stroke-width:2px,color:#102221
+          style P3 fill:#102221,stroke:#D2F366,stroke-width:2px,color:#FFFFFF
+          style P4 fill:#D2F366,stroke:#102221,stroke-width:2.5px,color:#102221
+          style TRAP fill:#FFE4E6,stroke:#E11D48,stroke-width:2px,color:#881337`
+      }
+    ];
+
+    let activeMermaidIdx = 0;
+    let inlineZoom = 1;
+    let currentRenderedSvg = '';
+
+    async function renderMermaidByIndex(idx) {
+      activeMermaidIdx = idx;
+      const item = mermaidBlueprints[idx];
+      if (!item) return;
+
+      document.getElementById('mermaid-current-title').textContent = item.title;
+      document.getElementById('mermaid-current-desc').textContent = item.desc;
+      document.getElementById('mermaid-takeaway-text').textContent = item.takeaway;
+
+      // 更新頁籤樣式
+      for (let i = 0; i < mermaidBlueprints.length; i++) {
+        const btn = document.getElementById(`m-tab-${i}`);
+        if (!btn) continue;
+        if (i === idx) {
+          btn.className = 'px-4 py-2.5 rounded-xl text-sm font-bold transition-all bg-forest-900 text-white shadow-sm';
+        } else {
+          btn.className = 'px-4 py-2.5 rounded-xl text-sm font-bold transition-all bg-white text-stone-700 border border-cream-300 hover:bg-cream-100';
+        }
+      }
+
+      const wrapper = document.getElementById('mermaid-inline-wrapper');
+      try {
+        const uniqueId = `yc-mermaid-svg-${idx}-${Date.now()}`;
+        const { svg } = await mermaid.render(uniqueId, item.code);
+        currentRenderedSvg = svg;
+        wrapper.innerHTML = svg;
+        inlineZoom = 1;
+        applyInlineZoom();
+      } catch (err) {
+        wrapper.innerHTML = `<div class="p-6 text-sm text-rose-700 font-bold">流程圖渲染失敗：${err.message || err}</div>`;
+      }
+    }
+
+    function switchMermaidTab(idx) {
+      renderMermaidByIndex(idx);
+    }
+
+    function applyInlineZoom() {
+      const wrapper = document.getElementById('mermaid-inline-wrapper');
+      const label = document.getElementById('inline-zoom-label');
+      if (wrapper) {
+        wrapper.style.transform = `scale(${inlineZoom})`;
+      }
+      if (label) {
+        label.textContent = `${Math.round(inlineZoom * 100)}%`;
+      }
+    }
+
+    function adjustInlineZoom(delta) {
+      if (delta === 0) {
+        inlineZoom = 1;
+      } else {
+        inlineZoom = Math.min(2.2, Math.max(0.65, +(inlineZoom + delta).toFixed(2)));
+      }
+      applyInlineZoom();
+    }
+
+    // =========================================================================
+    // 3. 全螢幕 MERMAID 放大與滑鼠/觸控拖曳檢視器 (LIGHTBOX)
+    // =========================================================================
+    let modalScale = 1.3;
+    let modalPanX = 0;
+    let modalPanY = 0;
+    let isDraggingModal = false;
+    let dragStartX = 0;
+    let dragStartY = 0;
+
+    function updateModalTransform() {
+      const holder = document.getElementById('lightbox-svg-holder');
+      const badge = document.getElementById('modal-zoom-level');
+      if (holder) {
+        holder.style.transform = `translate(${modalPanX}px, ${modalPanY}px) scale(${modalScale})`;
+      }
+      if (badge) {
+        badge.textContent = `${Math.round(modalScale * 100)}%`;
+      }
+    }
+
+    function openMermaidLightbox() {
+      const modal = document.getElementById('mermaid-lightbox');
+      const holder = document.getElementById('lightbox-svg-holder');
+      const titleEl = document.getElementById('lightbox-title');
+      if (!modal || !holder) return;
+
+      const item = mermaidBlueprints[activeMermaidIdx];
+      if (titleEl && item) titleEl.textContent = item.title;
+      holder.innerHTML = currentRenderedSvg;
+
+      // 確保放大檢視時 SVG 具備充裕基礎寬度以保持極致清晰
+      const svgEl = holder.querySelector('svg');
+      if (svgEl) {
+        svgEl.style.maxWidth = 'none';
+        svgEl.style.width = '980px';
+        svgEl.style.height = 'auto';
+      }
+
+      modalScale = 1.15;
+      modalPanX = 0;
+      modalPanY = 0;
+      updateModalTransform();
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeMermaidLightbox() {
+      const modal = document.getElementById('mermaid-lightbox');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function zoomModal(delta) {
+      modalScale = Math.min(3.5, Math.max(0.45, +(modalScale + delta).toFixed(2)));
+      updateModalTransform();
+    }
+
+    function resetModalTransform() {
+      modalScale = 1.15;
+      modalPanX = 0;
+      modalPanY = 0;
+      updateModalTransform();
+    }
+
+    function initLightboxInteractions() {
+      const stage = document.getElementById('lightbox-stage');
+      if (!stage) return;
+
+      // 滾輪無段縮放
+      stage.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const delta = e.deltaY < 0 ? 0.14 : -0.14;
+        zoomModal(delta);
+      }, { passive: false });
+
+      // 滑鼠按住拖曳平移
+      stage.addEventListener('mousedown', (e) => {
+        isDraggingModal = true;
+        dragStartX = e.clientX - modalPanX;
+        dragStartY = e.clientY - modalPanY;
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!isDraggingModal) return;
+        modalPanX = e.clientX - dragStartX;
+        modalPanY = e.clientY - dragStartY;
+        updateModalTransform();
+      });
+
+      window.addEventListener('mouseup', () => {
+        isDraggingModal = false;
+      });
+
+      // 行動端觸控拖曳支援
+      stage.addEventListener('touchstart', (e) => {
+        if (e.touches.length !== 1) return;
+        isDraggingModal = true;
+        dragStartX = e.touches[0].clientX - modalPanX;
+        dragStartY = e.touches[0].clientY - modalPanY;
+      }, { passive: true });
+
+      stage.addEventListener('touchmove', (e) => {
+        if (!isDraggingModal || e.touches.length !== 1) return;
+        modalPanX = e.touches[0].clientX - dragStartX;
+        modalPanY = e.touches[0].clientY - dragStartY;
+        updateModalTransform();
+      }, { passive: true });
+
+      stage.addEventListener('touchend', () => {
+        isDraggingModal = false;
+      });
+    }
+
+    // =========================================================================
+    // 4. 渲染 HERO 學習進度卡與十一大創業觀點互動卡片 (含 LocalStorage 與搜尋)
+    // =========================================================================
+    let currentPillarFilter = 'all';
+    let currentPillarQuery = '';
+    const STORAGE_KEY = 'yc_ai_native_pillars_progress_v1';
+
+    function loadSavedProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const completedIds = JSON.parse(raw);
+        if (Array.isArray(completedIds)) {
+          pillarsData.forEach(p => {
+            p.completed = completedIds.includes(p.id);
+          });
+        }
+      } catch (e) {
+        // 忽略無痕模式存取限制
+      }
+    }
+
+    function saveProgress() {
+      try {
+        const completedIds = pillarsData.filter(p => p.completed).map(p => p.id);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(completedIds));
+      } catch (e) {
+        // 忽略無痕模式存取限制
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('ui-toast');
+      const msgEl = document.getElementById('ui-toast-msg');
+      if (!toast || !msgEl) return;
+      msgEl.textContent = msg;
+      toast.classList.remove('opacity-0', 'pointer-events-none');
+      toast.classList.add('opacity-100');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100');
+        toast.classList.add('opacity-0', 'pointer-events-none');
+      }, 2200);
+    }
+
+    function jumpToPillarCard(id) {
+      // 若當前篩選或搜尋隱藏了該卡片，自動重置篩選以確保目標卡片可見
+      if (currentPillarFilter !== 'all' || currentPillarQuery !== '') {
+        currentPillarFilter = 'all';
+        currentPillarQuery = '';
+        const searchInput = document.getElementById('pillar-search-input');
+        if (searchInput) searchInput.value = '';
+        document.getElementById('clear-search-btn')?.classList.add('hidden');
+        filterPillars('all');
+      }
+      const card = document.getElementById(`pillar-card-${id}`);
+      if (card) {
+        card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        card.classList.remove('card-flash-focus');
+        void card.offsetWidth; // 觸發動畫重繪
+        card.classList.add('card-flash-focus');
+      }
+    }
+
+    function copyPillarQuote(id) {
+      const p = pillarsData.find(item => item.id === id);
+      if (!p) return;
+      const textToCopy = `【YC 創業觀點 ${p.num}｜${p.title}】\n${p.summary}\n▸ ${p.metricTag}`;
+      const ta = document.createElement('textarea');
+      ta.value = textToCopy;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(`已複製觀點 ${p.num} 精華摘要！`);
+      } catch (err) {
+        showToast('複製失敗，請手動選取文字');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function renderHeroProgressCard() {
+      const listEl = document.getElementById('hero-pillar-list');
+      const completedCount = pillarsData.filter(p => p.completed).length;
+      const pct = Math.round((completedCount / pillarsData.length) * 100);
+
+      document.getElementById('progress-badge').textContent = `${completedCount}/${pillarsData.length} 觀點完成`;
+      document.getElementById('progress-bar').style.width = `${pct}%`;
+
+      listEl.innerHTML = pillarsData.map(p => `
+        <div class="group flex items-center justify-between gap-3 p-2.5 rounded-2xl hover:bg-white/5 border border-transparent hover:border-white/10 transition-all">
+          <button type="button" onclick="jumpToPillarCard(${p.id})" class="flex-1 min-w-0 text-left focus:outline-none">
+            <div class="flex items-center gap-2">
+              <span class="font-mono text-xs font-extrabold text-limeaccent-400">${p.num}</span>
+              <span class="font-bold text-sm text-white truncate group-hover:text-limeaccent-300 transition-colors">${p.title}</span>
+            </div>
+            <div class="text-[11px] text-stone-400 truncate pl-6 mt-0.5">${p.subtitle}</div>
+          </button>
+          <button onclick="togglePillarComplete(${p.id})" class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-extrabold transition-all ${
+            p.completed
+              ? 'bg-limeaccent-400 text-forest-950 hover:bg-limeaccent-300'
+              : 'bg-white/10 text-stone-300 hover:bg-white/20'
+          }">
+            ${p.completed ? '✓ 完成' : '研讀 →'}
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function renderPillarsGrid() {
+      const gridEl = document.getElementById('pillars-grid');
+      const q = currentPillarQuery.trim().toLowerCase();
+
+      const filtered = pillarsData.filter(p => {
+        const matchCat = currentPillarFilter === 'all' || p.cat === currentPillarFilter;
+        if (!matchCat) return false;
+        if (!q) return true;
+        const haystack = `${p.title} ${p.subtitle} ${p.summary} ${p.metricTag} ${p.bullets.join(' ')}`.toLowerCase();
+        return haystack.includes(q);
+      });
+
+      if (filtered.length === 0) {
+        gridEl.innerHTML = `
+          <div class="md:col-span-2 bg-white rounded-3xl border border-cream-300 p-10 text-center space-y-3">
+            <div class="text-2xl">🔍</div>
+            <div class="font-extrabold text-forest-950 text-base">找不到符合「${currentPillarQuery}」的創業觀點</div>
+            <p class="text-xs text-stone-500">建議嘗試搜尋：Panacea、General Legal、COGS、毛利、試點、Sam Altman</p>
+            <button onclick="clearPillarSearch(); filterPillars('all');" class="px-4 py-2 rounded-xl bg-forest-900 text-white text-xs font-bold">顯示全部 11 項觀點</button>
+          </div>
+        `;
+        return;
+      }
+
+      gridEl.innerHTML = filtered.map(p => `
+        <article id="pillar-card-${p.id}" class="bg-white rounded-3xl border ${p.completed ? 'border-forest-700/50 bg-gradient-to-b from-white to-forest-50/20' : 'border-cream-300'} p-6 sm:p-7 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all flex flex-col justify-between">
+          <div>
+            <!-- 卡片頂部標籤與完成切換 -->
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <div class="flex items-center gap-2.5">
+                <span class="w-9 h-9 rounded-xl bg-forest-900 text-limeaccent-400 font-mono font-black text-sm flex items-center justify-center shadow-sm">
+                  ${p.num}
+                </span>
+                <span class="px-3 py-1 rounded-full bg-forest-50 text-forest-700 font-bold text-xs">
+                  ${p.catLabel}
+                </span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button onclick="copyPillarQuote(${p.id})" title="複製本觀點精華摘要" class="px-2.5 py-1.5 rounded-full text-xs font-bold bg-cream-100 text-stone-600 hover:bg-cream-200 transition-colors">
+                  📋 摘要
+                </button>
+                <button onclick="togglePillarComplete(${p.id})" class="px-3 py-1.5 rounded-full text-xs font-extrabold transition-all ${
+                  p.completed
+                    ? 'bg-limeaccent-400 text-forest-950 shadow-sm'
+                    : 'bg-cream-100 text-stone-600 hover:bg-cream-200'
+                }">
+                  ${p.completed ? '✓ 已完成研讀' : '標記已讀'}
+                </button>
+              </div>
+            </div>
+
+            <!-- 標題與英文副標 -->
+            <h3 class="text-xl font-black text-forest-950 leading-snug">
+              ${p.title}
+            </h3>
+            <div class="text-xs font-mono font-semibold text-forest-700 mt-1 mb-3">
+              ${p.subtitle}
+            </div>
+
+            <!-- 核心摘要 -->
+            <p class="text-sm text-stone-700 font-medium leading-relaxed bg-cream-50 p-3.5 rounded-2xl border border-cream-200 mb-4">
+              ${p.summary}
+            </p>
+
+            <!-- 條列重點 -->
+            <ul class="space-y-2 text-xs sm:text-sm text-stone-600 leading-relaxed mb-5">
+              ${p.bullets.map(b => `
+                <li class="flex items-start gap-2">
+                  <span class="text-forest-700 font-black mt-0.5">▸</span>
+                  <span>${b}</span>
+                </li>
+              `).join('')}
+            </ul>
+          </div>
+
+          <!-- 底部實戰檢核指標條 -->
+          <div class="pt-3.5 border-t border-cream-200 flex items-center justify-between gap-2 text-xs">
+            <span class="font-bold text-forest-900 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-forest-700 shrink-0"></span>
+              <span>${p.metricTag}</span>
+            </span>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function handlePillarSearch(val) {
+      currentPillarQuery = val;
+      const clearBtn = document.getElementById('clear-search-btn');
+      if (clearBtn) {
+        clearBtn.classList.toggle('hidden', val.trim().length === 0);
+      }
+      renderPillarsGrid();
+    }
+
+    function clearPillarSearch() {
+      currentPillarQuery = '';
+      const input = document.getElementById('pillar-search-input');
+      if (input) input.value = '';
+      document.getElementById('clear-search-btn')?.classList.add('hidden');
+      renderPillarsGrid();
+    }
+
+    function togglePillarComplete(id) {
+      const target = pillarsData.find(p => p.id === id);
+      if (target) {
+        target.completed = !target.completed;
+        saveProgress();
+        renderHeroProgressCard();
+        renderPillarsGrid();
+        showToast(target.completed ? `已完成觀點 ${target.num} 研讀！` : `已取消觀點 ${target.num} 完成標記`);
+      }
+    }
+
+    function markAllRead() {
+      pillarsData.forEach(p => p.completed = true);
+      saveProgress();
+      renderHeroProgressCard();
+      renderPillarsGrid();
+      showToast('恭喜！已將 11 項創業觀點全部標記完成');
+    }
+
+    function resetProgress() {
+      pillarsData.forEach((p, idx) => { p.completed = idx < 3; });
+      saveProgress();
+      renderHeroProgressCard();
+      renderPillarsGrid();
+      showToast('學習進度已重置為預設狀態');
+    }
+
+    function filterPillars(cat) {
+      currentPillarFilter = cat;
+      document.querySelectorAll('.pillar-cat-btn').forEach(btn => {
+        if (btn.dataset.pcat === cat) {
+          btn.className = 'pillar-cat-btn px-3 py-2 rounded-xl text-xs font-bold bg-forest-900 text-white transition-all';
+        } else {
+          btn.className = 'pillar-cat-btn px-3 py-2 rounded-xl text-xs font-bold bg-white text-stone-700 border border-cream-300 hover:bg-cream-100 transition-all';
+        }
+      });
+      renderPillarsGrid();
+    }
+
+    function filterComparisonRows(cat) {
+      document.querySelectorAll('.comp-filter-btn').forEach(btn => {
+        if (btn.dataset.cat === cat) {
+          btn.className = 'comp-filter-btn px-3 py-1 rounded-full text-xs font-bold bg-forest-900 text-white';
+        } else {
+          btn.className = 'comp-filter-btn px-3 py-1 rounded-full text-xs font-bold bg-cream-200 text-stone-700 hover:bg-cream-300';
+        }
+      });
+
+      document.querySelectorAll('#comparison-table-body tr').forEach(row => {
+        if (cat === 'all' || row.dataset.cat === cat) {
+          row.classList.remove('opacity-25');
+        } else {
+          row.classList.add('opacity-25');
+        }
+      });
+    }
+
+    // =========================================================================
+    // 5. CHART 1: 四項市場特徵與 SAM ALTMAN 測試雷達圖
+    // =========================================================================
+    let marketRadarChart = null;
+
+    const industryPresets = {
+      fda: {
+        name: 'FDA 醫療法規申報 (Panacea 模式)',
+        scores: [9, 8, 9, 10, 9, 10],
+        verdict: '高度符合 YC 四大市場特徵！生技醫材公司原本即高度仰賴外部 FDA 法規顧問，龐雜臨床文件彙整可高度自動化，最終法規簽核具極高護城河；模型越強，交付週期越短、毛利越高。'
+      },
+      legal: {
+        name: '企業商務律所 (General Legal 模式)',
+        scores: [10, 8, 9, 9, 8, 10],
+        verdict: '極佳 AI 原生服務賽道！企業法務原本即習慣委外給外部律所（低信任切換門檻），合約審閱與盡職調查可拆解為標準流程，搭配資深律師把關與輪班制，可實現遠超傳統律所的吞吐量。'
+      },
+      tax: {
+        name: '企業稅務與審計申報',
+        scores: [10, 9, 8, 9, 8, 10],
+        verdict: '標準兆元級黃金市場！企業每年固定外包報稅與審計，單一憑證核對判斷門檻低、自動化潛力極高，且稅法合規責任形成天然護城河，極適合按「每份申報書」單位計價。'
+      },
+      mortgage: {
+        name: '房屋抵押貸款核貸與保險理賠',
+        scores: [8, 9, 8, 9, 8, 9],
+        verdict: '極具規模潛力！核保理賠與房貸審核包含大量重複文件查驗，法規牌照門檻高（也是少數適合透過收購取得牌照的領域），AI 可大幅壓縮 Cycle Time 並提升毛利率至 55% 以上。'
+      },
+      hvac: {
+        name: '現場設備維修與實體車隊 (謹慎警訊區)',
+        scores: [8, 5, 6, 5, 4, 2],
+        verdict: '⚠️ 觸發觀點三警訊：重度依賴實體設備與現場體力勞動！即便用 AI 優化派工客服，核心成本仍鎖死在現場技師與硬體折舊，難以突破傳統服務業 25%-30% 的毛利天花板。'
+      },
+      copywriting: {
+        name: '基礎通用文案翻譯 (易商品化陷阱)',
+        scores: [8, 9, 3, 2, 2, 10],
+        verdict: '⚠️ 未通過 Sam Altman 測試！雖然輕資產且易自動化，但整體智慧門檻與法規護城河過低；當前沿模型越來越強，客戶直接使用通用 AI 即可完成，服務極易被徹底商品化而陷入價格戰。'
+      }
+    };
+
+    function initMarketRadarChart() {
+      const ctx = document.getElementById('marketRadarChart').getContext('2d');
+      marketRadarChart = new Chart(ctx, {
+        type: 'radar',
+        data: {
+          labels: [
+            '委外習慣(低切換門檻)',
+            '單步流程可自動化度',
+            '整體專家智慧門檻',
+            '法規監管護城河',
+            'Sam Altman 順風測試',
+            '輕實體資產高毛利潛力'
+          ],
+          datasets: [
+            {
+              label: '當前評估項目得分',
+              data: [9, 8, 9, 10, 9, 10],
+              backgroundColor: 'rgba(20, 108, 94, 0.22)',
+              borderColor: '#146C5E',
+              pointBackgroundColor: '#102221',
+              pointBorderColor: '#D2F366',
+              pointBorderWidth: 2,
+              pointRadius: 5,
+              borderWidth: 2.5
+            },
+            {
+              label: 'YC 黃金門檻基準線',
+              data: [7, 7, 7, 7, 8, 8],
+              backgroundColor: 'rgba(210, 243, 102, 0.08)',
+              borderColor: '#9CA3AF',
+              borderDash: [5, 5],
+              pointRadius: 0,
+              borderWidth: 1.5
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            r: {
+              min: 0,
+              max: 10,
+              ticks: { stepSize: 2, backdropColor: 'transparent', font: { size: 10 } },
+              pointLabels: {
+                font: { family: '"Noto Sans TC", sans-serif', size: 12, weight: 'bold' },
+                color: '#102221'
+              },
+              grid: { color: '#E5E5DC' },
+              angleLines: { color: '#E5E5DC' }
+            }
+          },
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: { font: { family: '"Noto Sans TC", sans-serif', size: 12, weight: 'bold' } }
+            }
+          }
+        }
+      });
+    }
+
+    function loadIndustryPreset(key) {
+      const preset = industryPresets[key];
+      if (!preset) return;
+      document.getElementById('preset-title').textContent = '目前評估：' + preset.name;
+      preset.scores.forEach((val, idx) => {
+        document.getElementById('slider-m' + (idx + 1)).value = val;
+      });
+
+      // 更新預設產業按鈕選中視覺狀態
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        const bKey = btn.dataset.preset;
+        const isWarnRose = bKey === 'hvac';
+        const isWarnAmber = bKey === 'copywriting';
+        if (bKey === key) {
+          btn.className = 'preset-btn px-3.5 py-2 rounded-xl text-xs font-bold transition-all bg-forest-900 text-white ring-2 ring-limeaccent-400 shadow-sm';
+        } else if (isWarnRose) {
+          btn.className = 'preset-btn px-3.5 py-2 rounded-xl text-xs font-bold transition-all bg-rose-50 text-rose-800 border border-rose-200 hover:bg-rose-100';
+        } else if (isWarnAmber) {
+          btn.className = 'preset-btn px-3.5 py-2 rounded-xl text-xs font-bold transition-all bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100';
+        } else {
+          btn.className = 'preset-btn px-3.5 py-2 rounded-xl text-xs font-bold transition-all bg-white text-forest-900 border border-cream-300 hover:bg-cream-100';
+        }
+      });
+
+      updateMarketRadar(preset.verdict);
+    }
+
+    function updateMarketRadar(customVerdict) {
+      if (typeof customVerdict !== 'string') {
+        document.getElementById('preset-title').textContent = '目前評估：自訂創業題目參數診斷';
+      }
+      const vals = [];
+      for (let i = 1; i <= 6; i++) {
+        const v = parseInt(document.getElementById('slider-m' + i).value, 10);
+        vals.push(v);
+        document.getElementById('val-m' + i).textContent = `${v} / 10`;
+      }
+
+      if (marketRadarChart) {
+        marketRadarChart.data.datasets[0].data = vals;
+        marketRadarChart.update();
+      }
+
+      const rawSum = vals.reduce((a, b) => a + b, 0);
+      const score100 = Math.round((rawSum / 60) * 100);
+      const scoreBadge = document.getElementById('radar-total-score');
+      const verdictBox = document.getElementById('radar-verdict-box');
+      const verdictText = document.getElementById('radar-verdict-text');
+
+      // 特殊弱項檢查
+      const assetScore = vals[5];
+      const altmanScore = vals[4];
+
+      if (assetScore <= 4) {
+        scoreBadge.textContent = `${score100} / 100 · 重資產毛利受限`;
+        scoreBadge.className = 'px-3 py-0.5 rounded-full bg-rose-400 text-forest-950 font-black text-sm';
+        verdictBox.className = 'p-4 rounded-2xl bg-rose-950 text-white';
+        verdictText.textContent = typeof customVerdict === 'string'
+          ? customVerdict
+          : '警訊：此領域高度依賴實體設備或現場人力（觀點三），軟體的高毛利邏輯無法套用，難以產生非線性 AI 營運槓桿。';
+      } else if (altmanScore <= 4 || vals[2] <= 4) {
+        scoreBadge.textContent = `${score100} / 100 · 易被模型商品化風險`;
+        scoreBadge.className = 'px-3 py-0.5 rounded-full bg-amber-300 text-forest-950 font-black text-sm';
+        verdictBox.className = 'p-4 rounded-2xl bg-stone-900 text-white';
+        verdictText.textContent = typeof customVerdict === 'string'
+          ? customVerdict
+          : '警訊：未通過 Sam Altman 測試或整體專業門檻過低。隨著基礎大模型持續進化，客戶可能直接使用通用 AI 工具取代你的服務。';
+      } else if (score100 >= 78) {
+        scoreBadge.textContent = `${score100} / 100 · 極佳黃金賽道`;
+        scoreBadge.className = 'px-3 py-0.5 rounded-full bg-limeaccent-400 text-forest-950 font-black text-sm';
+        verdictBox.className = 'p-4 rounded-2xl bg-forest-900 text-white';
+        verdictText.textContent = typeof customVerdict === 'string'
+          ? customVerdict
+          : '極度契合 AI 原生服務模式！具備明確外包預算、高自動化潛力與專業法規門檻，隨著模型能力提升將享有顯著的毛利擴張槓桿。';
+      } else {
+        scoreBadge.textContent = `${score100} / 100 · 具潛力但需打磨護城河`;
+        scoreBadge.className = 'px-3 py-0.5 rounded-full bg-emerald-300 text-forest-950 font-black text-sm';
+        verdictBox.className = 'p-4 rounded-2xl bg-forest-800 text-white';
+        verdictText.textContent = typeof customVerdict === 'string'
+          ? customVerdict
+          : '具備切入機會，建議透過初期 3–5 家試點專案（觀點七），找出 AI 能創造獨特競爭優勢的瓶頸環節，強化專家簽核與零變異壁壘。';
+      }
+    }
+
+    // =========================================================================
+    // 6. CHART 2 & 3: 全球 TAM 市場規模對比圖 & 服務品質變異性留存曲線圖
+    // =========================================================================
+    let tamChart = null;
+
+    function initTamAndVarianceCharts() {
+      const tamCtx = document.getElementById('tamComparisonChart').getContext('2d');
+      tamChart = new Chart(tamCtx, {
+        type: 'bar',
+        data: {
+          labels: ['全球純 SaaS 基準', '稅務與會計審計', '醫療行政與法規', '全球法律服務', '物流報關與貨代', '保險經紀與理賠'],
+          datasets: [
+            {
+              type: 'bar',
+              label: '2026 全球市場規模 (十億美元 USD Bn)',
+              data: [465, 740, 960, 1098, 1350, 1420],
+              backgroundColor: [
+                '#CBD5E1',
+                '#146C5E',
+                '#146C5E',
+                '#102221',
+                '#146C5E',
+                '#146C5E'
+              ],
+              borderRadius: 10,
+              yAxisID: 'y'
+            },
+            {
+              type: 'line',
+              label: 'AI 原生化目標毛利率 (%)',
+              data: [78, 62, 60, 65, 54, 58],
+              borderColor: '#A3CF23',
+              backgroundColor: '#D2F366',
+              pointBackgroundColor: '#102221',
+              pointBorderColor: '#D2F366',
+              pointRadius: 6,
+              borderWidth: 3,
+              tension: 0.3,
+              yAxisID: 'y1'
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          scales: {
+            y: {
+              type: 'linear',
+              position: 'left',
+              title: { display: true, text: '市場規模 ($ 十億美元)', font: { size: 11, weight: 'bold' } },
+              grid: { color: '#EFEFE8' }
+            },
+            y1: {
+              type: 'linear',
+              position: 'right',
+              min: 0,
+              max: 100,
+              title: { display: true, text: '毛利率 (%)', font: { size: 11, weight: 'bold' } },
+              grid: { drawOnChartArea: false }
+            }
+          },
+          plugins: {
+            legend: {
+              position: 'top',
+              labels: { font: { family: '"Noto Sans TC", sans-serif', size: 11, weight: 'bold' } }
+            }
+          }
+        }
+      });
+
+      // 觀點六：品質變異性對 12 個月留存率之衝擊曲線
+      const varCtx = document.getElementById('varianceChart').getContext('2d');
+      new Chart(varCtx, {
+        type: 'line',
+        data: {
+          labels: ['M1', 'M2', 'M3', 'M4', 'M6', 'M8', 'M10', 'M12'],
+          datasets: [
+            {
+              label: '零變異・高一致性 AI 原生服務',
+              data: [100, 99, 98, 97, 96, 95, 95, 94],
+              borderColor: '#146C5E',
+              backgroundColor: 'rgba(20, 108, 94, 0.1)',
+              fill: true,
+              borderWidth: 3,
+              tension: 0.3
+            },
+            {
+              label: '價格貴 15% 或稍慢・但品質穩定',
+              data: [100, 97, 94, 91, 88, 85, 83, 81],
+              borderColor: '#D97706',
+              borderDash: [5, 4],
+              borderWidth: 2,
+              tension: 0.3
+            },
+            {
+              label: '速度快且便宜・但品質忽好忽壞 (高變異)',
+              data: [100, 86, 65, 46, 28, 18, 12, 8],
+              borderColor: '#E11D48',
+              backgroundColor: 'rgba(225, 29, 72, 0.08)',
+              fill: true,
+              borderWidth: 3,
+              tension: 0.3
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: {
+              min: 0,
+              max: 105,
+              title: { display: true, text: '企業客戶留存率 (%)', font: { size: 11, weight: 'bold' } },
+              grid: { color: '#EFEFE8' }
+            }
+          },
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: { font: { family: '"Noto Sans TC", sans-serif', size: 11, weight: 'bold' }, boxWidth: 14 }
+            }
+          }
+        }
+      });
+    }
+
+    function switchTamChartMode(mode) {
+      const btnTam = document.getElementById('btn-tam-mode');
+      const btnMargin = document.getElementById('btn-margin-mode');
+
+      if (mode === 'tam') {
+        btnTam.className = 'px-3 py-1 rounded-lg text-xs font-bold bg-forest-900 text-white';
+        btnMargin.className = 'px-3 py-1 rounded-lg text-xs font-bold bg-cream-100 text-stone-700 hover:bg-cream-200';
+        tamChart.data.labels = ['全球純 SaaS 基準', '稅務與會計審計', '醫療行政與法規', '全球法律服務', '物流報關與貨代', '保險經紀與理賠'];
+        tamChart.data.datasets[0].label = '2026 全球市場規模 (十億美元 USD Bn)';
+        tamChart.data.datasets[0].data = [465, 740, 960, 1098, 1350, 1420];
+        tamChart.data.datasets[1].label = 'AI 原生化目標毛利率 (%)';
+        tamChart.data.datasets[1].data = [78, 62, 60, 65, 54, 58];
+      } else {
+        btnMargin.className = 'px-3 py-1 rounded-lg text-xs font-bold bg-forest-900 text-white';
+        btnTam.className = 'px-3 py-1 rounded-lg text-xs font-bold bg-cream-100 text-stone-700 hover:bg-cream-200';
+        tamChart.data.labels = ['傳統外包服務公司', 'AI 原生服務公司 (YC 目標)', '純 SaaS / AI Agent 軟體'];
+        tamChart.data.datasets[0].label = '可觸及目標總市場倍數 (以 SaaS=$465B 為基準)';
+        tamChart.data.datasets[0].data = [1800, 1550, 465];
+        tamChart.data.datasets[1].label = '典型長期毛利率上限 (%)';
+        tamChart.data.datasets[1].data = [28, 62, 78];
+      }
+      tamChart.update();
+    }
+
+    // =========================================================================
+    // 7. CHART 4: P&L 損益表與 AI 營運槓桿互動模擬器
+    // =========================================================================
+    let pnlChart = null;
+
+    function initPnlChart() {
+      const ctx = document.getElementById('pnlLeverageChart').getContext('2d');
+      pnlChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: ['50件', '150件', '250件', '400件', '600件', '800件'],
+          datasets: [
+            {
+              label: 'AI 原生服務營業利益 ($ USD)',
+              data: [],
+              borderColor: '#146C5E',
+              backgroundColor: 'rgba(20, 108, 94, 0.14)',
+              fill: true,
+              borderWidth: 3,
+              pointRadius: 5,
+              tension: 0.25
+            },
+            {
+              label: '傳統純人力事務所營業利益 ($ USD)',
+              data: [],
+              borderColor: '#9CA3AF',
+              borderDash: [6, 4],
+              fill: false,
+              borderWidth: 2.5,
+              pointRadius: 4,
+              tension: 0.25
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          scales: {
+            y: {
+              title: { display: true, text: '月營業利益 Operating Income ($)', font: { size: 11, weight: 'bold' } },
+              grid: { color: '#EFEFE8' },
+              ticks: {
+                callback: function(val) {
+                  return (val < 0 ? '-$' : '$') + Math.abs(Math.round(val / 1000)) + 'k';
+                }
+              }
+            }
+          },
+          plugins: {
+            legend: {
+              position: 'top',
+              labels: { font: { family: '"Noto Sans TC", sans-serif', size: 11, weight: 'bold' } }
+            }
+          }
+        }
+      });
+      updatePnlSim();
+    }
+
+    function formatUSD(num) {
+      const sign = num < 0 ? '-' : '';
+      return sign + '$' + Math.abs(Math.round(num)).toLocaleString('en-US');
+    }
+
+    function updatePnlSim() {
+      const vol = parseInt(document.getElementById('pnl-vol').value, 10);
+      const price = parseInt(document.getElementById('pnl-price').value, 10);
+      const autoPct = parseInt(document.getElementById('pnl-auto').value, 10);
+      const tokenCost = parseInt(document.getElementById('pnl-token').value, 10);
+      const opex = parseInt(document.getElementById('pnl-opex').value, 10);
+
+      // 傳統完成一案需 16 小時專家工時，專家全包時薪成本 $110/hr -> 傳統人力單件 COGS = $1,760
+      const baseHoursPerCase = 16;
+      const hourlyRate = 110;
+      const aiHumanHours = +(baseHoursPerCase * (1 - autoPct / 100)).toFixed(1);
+      const humanCostPerCase = aiHumanHours * hourlyRate;
+      const unitCogs = humanCostPerCase + tokenCost;
+
+      const revenue = vol * price;
+      const totalCogs = vol * unitCogs;
+      const grossProfit = revenue - totalCogs;
+      const grossMarginPct = revenue > 0 ? (grossProfit / revenue) * 100 : 0;
+      const opIncome = grossProfit - opex;
+      const opMarginPct = revenue > 0 ? (opIncome / revenue) * 100 : 0;
+
+      // 傳統事務所對照（傳統無大規模研發 OPEX，但每件耗時 16 小時 = $1,760 人力成本 + 管理開銷約營收 12%）
+      const tradUnitCogs = baseHoursPerCase * hourlyRate; // $1,760
+      const tradGmPct = ((price - tradUnitCogs) / price) * 100;
+
+      // 所需全職專家人數 (每位專家每月有效工時 160 小時)
+      const expertsNeeded = Math.max(1, Math.ceil((vol * aiHumanHours) / 160));
+      const tradExpertsNeeded = Math.max(1, Math.ceil((vol * baseHoursPerCase) / 160));
+      const annualRevPerExpert = (revenue * 12) / expertsNeeded;
+
+      // 更新左側標籤
+      document.getElementById('pnl-vol-label').textContent = `${vol} 件 / 月`;
+      document.getElementById('pnl-price-label').textContent = `$${price.toLocaleString()} / 件`;
+      document.getElementById('pnl-auto-label').textContent = `${autoPct}% (專家僅需 ${aiHumanHours} 小時/件)`;
+      document.getElementById('pnl-token-label').textContent = `$${tokenCost} / 件`;
+      document.getElementById('pnl-opex-label').textContent = `$${opex.toLocaleString()} / 月`;
+
+      // 更新 KPI 卡片
+      document.getElementById('kpi-rev').textContent = formatUSD(revenue);
+      document.getElementById('kpi-staff').textContent = `僅需 ${expertsNeeded} 位專家 (傳統需 ${tradExpertsNeeded} 人)`;
+      document.getElementById('kpi-cogs').textContent = formatUSD(totalCogs);
+      document.getElementById('kpi-unit-cogs').textContent = `單件成本 $${Math.round(unitCogs)}`;
+      document.getElementById('kpi-gm').textContent = `${grossMarginPct.toFixed(1)}%`;
+      document.getElementById('kpi-gm').className = `text-2xl font-black font-mono mt-0.5 ${grossMarginPct >= 50 ? 'text-forest-700' : (grossMarginPct > 0 ? 'text-amber-600' : 'text-rose-600')}`;
+      document.getElementById('kpi-trad-gm').textContent = `傳統純人工毛利 ${tradGmPct.toFixed(1)}%`;
+
+      document.getElementById('kpi-opinc').textContent = (opIncome >= 0 ? '+' : '') + formatUSD(opIncome);
+      document.getElementById('kpi-opinc').className = `text-xl font-black font-mono mt-1 ${opIncome >= 0 ? 'text-emerald-700' : 'text-rose-600'}`;
+      document.getElementById('kpi-opmargin').textContent = `營業利益率 ${opMarginPct.toFixed(1)}%`;
+      document.getElementById('kpi-rpe').textContent = `年化人均產值：$${(annualRevPerExpert / 1000000).toFixed(2)}M / 專家`;
+
+      // 更新 COGS 拆解進度條
+      const humanShare = unitCogs > 0 ? Math.round((humanCostPerCase / unitCogs) * 100) : 50;
+      const aiShare = 100 - humanShare;
+      document.getElementById('bar-human-cogs').style.width = `${humanShare}%`;
+      document.getElementById('bar-ai-cogs').style.width = `${aiShare}%`;
+      document.getElementById('cogs-breakdown-label').textContent = `人力 $${Math.round(humanCostPerCase)} (${humanShare}%) ｜ 模型與雲端 $${tokenCost} (${aiShare}%)`;
+
+      // 動態警示橫幅 (呼應觀點九與十)
+      const alertEl = document.getElementById('pnl-alert-banner');
+      if (grossMarginPct <= 0) {
+        alertEl.className = 'p-3.5 rounded-2xl bg-rose-950/90 border border-rose-400 text-rose-100 text-xs leading-relaxed';
+        alertEl.innerHTML = '🚨 <strong>負毛利警訊（觀點九）：</strong>目前單件交付成本高於售價！Charlie Warren 警告：對零毛利或負毛利專案必須高度警覺，長期依賴將拖垮公司。請提高成果定價或提升 AI 自動化率。';
+      } else if (grossMarginPct < 50) {
+        alertEl.className = 'p-3.5 rounded-2xl bg-amber-950/70 border border-amber-400/60 text-amber-100 text-xs leading-relaxed';
+        alertEl.innerHTML = `⚠️ <strong>毛利爬坡階段（目前 ${grossMarginPct.toFixed(1)}%）：</strong>已超越或接近傳統服務業 30% 上限，但尚未達 YC 50%+ 目標。持續針對專家耗時瓶頸開發內部工具以釋放 AI 營運槓桿。`;
+      } else {
+        alertEl.className = 'p-3.5 rounded-2xl bg-white/10 border border-limeaccent-400/50 text-stone-100 text-xs leading-relaxed';
+        alertEl.innerHTML = `✨ <strong>達成 YC 黃金營運槓桿（毛利率 ${grossMarginPct.toFixed(1)}% ≥ 50%）：</strong>在龐大服務業市場中享有軟體級毛利！每位在環專家可支撐非線性營收成長。`;
+      }
+
+      // 更新不同案件量下的營業利益曲線 (50 ~ 800 件)
+      const sampleVols = [50, 150, 250, 400, 600, 800];
+      const aiOpCurve = sampleVols.map(v => (v * (price - unitCogs)) - opex);
+      const tradOpCurve = sampleVols.map(v => {
+        const tradGross = v * (price - tradUnitCogs);
+        const tradAdminOpex = 35000 + (v * price * 0.12); // 傳統事務所管理合夥與場地抽成隨規模線性增加
+        return tradGross - tradAdminOpex;
+      });
+
+      if (pnlChart) {
+        pnlChart.data.datasets[0].data = aiOpCurve;
+        pnlChart.data.datasets[1].data = tradOpCurve;
+        pnlChart.update();
+      }
+    }
+
+    function resetPnlSimulator() {
+      applyPnlScenario('growth');
+      showToast('財務模擬參數已重置為預設值');
+    }
+
+    const pnlScenarios = {
+      pilot: { vol: 40, price: 2200, auto: 40, token: 140, opex: 80000, label: '🌱 早期試點期（少數客戶探索 AI 槓桿）' },
+      growth: { vol: 250, price: 2400, auto: 80, token: 95, opex: 140000, label: '🚀 規模成長期（跨越 50%+ 毛利門檻）' },
+      mature: { vol: 650, price: 2600, auto: 90, token: 65, opex: 220000, label: '🏆 成熟高槓桿期（極致吞吐量與低 COGS）' }
+    };
+
+    function applyPnlScenario(scenKey) {
+      const s = pnlScenarios[scenKey];
+      if (!s) return;
+      document.getElementById('pnl-vol').value = s.vol;
+      document.getElementById('pnl-price').value = s.price;
+      document.getElementById('pnl-auto').value = s.auto;
+      document.getElementById('pnl-token').value = s.token;
+      document.getElementById('pnl-opex').value = s.opex;
+
+      document.querySelectorAll('.pnl-scen-btn').forEach(btn => {
+        if (btn.id === `pnl-scen-${scenKey}`) {
+          btn.className = 'pnl-scen-btn px-2.5 py-2 rounded-xl text-[11px] font-bold bg-limeaccent-400 text-forest-950 shadow-sm transition-all';
+        } else {
+          btn.className = 'pnl-scen-btn px-2.5 py-2 rounded-xl text-[11px] font-bold bg-white/10 text-stone-300 hover:bg-white/20 transition-all';
+        }
+      });
+
+      updatePnlSim();
+    }
+
+    // =========================================================================
+    // 8. 右下角 TONY 老師創業診斷助理對話互動與全域快捷鍵
+    // =========================================================================
+    function toggleAssistantDrawer() {
+      const drawer = document.getElementById('assistant-drawer');
+      drawer.classList.toggle('hidden');
+      if (!drawer.classList.contains('hidden')) {
+        setTimeout(() => document.getElementById('assistant-input')?.focus(), 100);
+      }
+    }
+
+    function clearAssistantChat() {
+      const box = document.getElementById('assistant-messages');
+      box.innerHTML = `
+        <div class="p-3.5 rounded-2xl bg-white border border-cream-200 text-stone-700 shadow-sm leading-relaxed">
+          👋 對話已清空！可輸入關鍵字（如：<code class="text-forest-700 font-bold">毛利</code>、<code class="text-forest-700 font-bold">變異性</code>、<code class="text-forest-700 font-bold">團隊</code>），或點選下方常見難題立即診斷：
+        </div>
+      `;
+    }
+
+    function handleCustomQuestion(e) {
+      e.preventDefault();
+      const input = document.getElementById('assistant-input');
+      const query = (input.value || '').trim();
+      if (!query) return;
+      input.value = '';
+
+      const qLower = query.toLowerCase();
+      let replyHtml = '';
+
+      // 智慧比對 11 項觀點資料庫
+      const matchedPillar = pillarsData.find(p =>
+        `${p.title} ${p.subtitle} ${p.summary} ${p.metricTag} ${p.bullets.join(' ')}`.toLowerCase().includes(qLower)
+      );
+
+      if (qLower.includes('pilot') || qLower.includes('試點') || qLower.includes('初期')) {
+        replyHtml = assistantQA.trap.a;
+      } else if (qLower.includes('買') || qLower.includes('併購') || qLower.includes('收購')) {
+        replyHtml = assistantQA.buy.a;
+      } else if (qLower.includes('定價') || qLower.includes('工時') || qLower.includes('收費') || qLower.includes('價格')) {
+        replyHtml = assistantQA.pricing.a;
+      } else if (qLower.includes('panacea') || qLower.includes('legal') || qLower.includes('案例')) {
+        replyHtml = assistantQA.cases.a;
+      } else if (matchedPillar) {
+        replyHtml = `<strong>對應觀點 ${matchedPillar.num}｜${matchedPillar.title}：</strong><br/>${matchedPillar.summary}<br/><span class="inline-block mt-1.5 text-forest-700 font-bold">▸ ${matchedPillar.metricTag}</span>`;
+      } else {
+        replyHtml = `針對「<strong>${query}</strong>」，TONY 顧問建議回到 YC 核心三問：<br/>1️⃣ 你交付的是完整成果（Outcome）還是讓客戶自己操作的工具？<br/>2️⃣ 服務品質變異性（Variance）是否已透過 SOP 與檢核閘門受控？<br/>3️⃣ 隨著模型升級，單案 COGS（模型+雲端+人力）是否持續下降邁向 50%+ 毛利？`;
+      }
+
+      const box = document.getElementById('assistant-messages');
+      box.insertAdjacentHTML('beforeend', `
+        <div class="flex justify-end">
+          <div class="px-3.5 py-2 rounded-2xl bg-forest-900 text-white font-bold max-w-[85%]">
+            ${query.replace(/</g, '&lt;')}
+          </div>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-white border border-forest-700/30 text-stone-700 shadow-sm leading-relaxed">
+          ${replyHtml}
+        </div>
+      `);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    const assistantQA = {
+      trap: {
+        q: '初期有很多客戶想簽 Pilot 試點，該全接嗎？',
+        a: '<strong>絕對不要全接！這是觀點七強調的「早期需求陷阱（Early Demand Trap）」。</strong><br/>在還沒建好系統前簽太多客戶，團隊會被迫每天用人工救火交付，根本沒空寫程式建立自動化槓桿。YC 建議：<strong>將首批試點嚴格控制在 3–5 家</strong>，把試點當作尋找 AI 獨特槓桿的實驗室，跑通零變異流程後再快速擴張。'
+      },
+      buy: {
+        q: '直接買一家傳統事務所導入 AI 會不會更快？',
+        a: '<strong>觀點十一明確指出：Build almost always beats Buy（從零打造幾乎總是優於併購）。</strong><br/>產品市場契合度（PMF）無法靠收購買到。舊公司背負按工時考核的文化、舊流程與舊客戶承諾，硬套 AI 極易失敗。<strong>唯一合理的例外</strong>是為了快速取得高門檻法規牌照（例如保險公司執照）。'
+      },
+      pricing: {
+        q: '為什麼絕對不能按工時或成本加成定價？',
+        a: '<strong>觀點八核心算術：</strong>如果你按小時收費，當 AI 讓你交付速度快 5 倍，你的營收反而暴跌 80%！而「成本加成定價（Cost-Plus）」則會讓你辛苦降低 COGS 的果實無法轉化為毛利。<br/>最佳做法是<strong>對標客戶原本的人力/外包預算，按「每單位完成成果」計價</strong>（如每份報稅表、每項完成的研究專案）。'
+      },
+      cases: {
+        q: 'Panacea 與 General Legal 是怎麼運作的？',
+        a: '兩者皆為 Charlie Warren 點名的 YC 標竿：<br/>• <strong>Panacea (YC S26)</strong>：聘請資深前 FDA 顧問搭配內部 AI 平台，為生技醫材公司交付 FDA 法規申報，按「完成的專案研究」定價而非工時。<br/>• <strong>General Legal</strong>：創辦人來自頂尖律所 Cooley、Fenwick 與法律科技公司 Casetext，由律師擔任客戶介面、AI 系統在後台加速，更導入<strong>輪班制（Shift Work）</strong>極致壓縮合約交付週期（Cycle Time）。'
+      }
+    };
+
+    function askAssistant(key) {
+      const item = assistantQA[key];
+      if (!item) return;
+      const box = document.getElementById('assistant-messages');
+      box.insertAdjacentHTML('beforeend', `
+        <div class="flex justify-end">
+          <div class="px-3.5 py-2 rounded-2xl bg-forest-900 text-white font-bold max-w-[85%]">
+            ${item.q}
+          </div>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-white border border-forest-700/30 text-stone-700 shadow-sm leading-relaxed">
+          ${item.a}
+        </div>
+      `);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function openSourceModal() {
+      const m = document.getElementById('source-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeSourceModal() {
+      const m = document.getElementById('source-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    // =========================================================================
+    // 9. 滾動閱讀進度條、導覽列 Scroll-Spy 高亮與鍵盤 Esc 快捷支援
+    // =========================================================================
+    function initScrollAndKeyboardUX() {
+      const scrollBar = document.getElementById('page-scroll-bar');
+      const topBtn = document.getElementById('back-to-top-btn');
+      const sectionIds = [
+        'section-architecture',
+        'section-pillars',
+        'section-market',
+        'section-data',
+        'section-pnl',
+        'section-creator'
+      ];
+
+      window.addEventListener('scroll', () => {
+        const scrollTop = window.scrollY || document.documentElement.scrollTop;
+        const docHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        const pct = docHeight > 0 ? Math.min(100, (scrollTop / docHeight) * 100) : 0;
+        if (scrollBar) scrollBar.style.width = `${pct}%`;
+
+        // 控制回到頂部按鈕顯隱
+        if (topBtn) {
+          if (scrollTop > 480) {
+            topBtn.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-2');
+            topBtn.classList.add('opacity-100', 'translate-y-0');
+          } else {
+            topBtn.classList.add('opacity-0', 'pointer-events-none', 'translate-y-2');
+            topBtn.classList.remove('opacity-100', 'translate-y-0');
+          }
+        }
+
+        // Scroll-Spy：高亮當前閱讀中的章節導覽
+        let activeId = '';
+        for (const id of sectionIds) {
+          const el = document.getElementById(id);
+          if (el && el.getBoundingClientRect().top <= 160) {
+            activeId = id;
+          }
+        }
+
+        document.querySelectorAll('.nav-spy-link').forEach(link => {
+          if (link.dataset.nav === activeId) {
+            link.className = 'nav-spy-link px-3 py-1.5 rounded-full bg-forest-900 text-limeaccent-400 font-bold transition-all shadow-sm';
+          } else {
+            link.className = 'nav-spy-link px-3 py-1.5 rounded-full text-stone-600 hover:text-forest-900 hover:bg-cream-200/60 transition-all';
+          }
+        });
+
+        document.querySelectorAll('.nav-spy-mobile').forEach(link => {
+          if (link.dataset.nav === activeId) {
+            link.className = 'nav-spy-mobile px-3 py-1.5 rounded-full bg-forest-900 text-limeaccent-400 border border-forest-900 transition-all';
+          } else {
+            link.className = 'nav-spy-mobile px-3 py-1.5 rounded-full bg-white text-stone-700 border border-cream-300 transition-all';
+          }
+        });
+      }, { passive: true });
+
+      // 支援鍵盤 Esc 關閉任何開啟中的全螢幕檢視器、來源彈窗或助理抽屜
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeMermaidLightbox();
+          closeSourceModal();
+          document.getElementById('assistant-drawer')?.classList.add('hidden');
+        }
+      });
+    }
+
+    // =========================================================================
+    // 10. 頁面載入啟動所有互動元件
+    // =========================================================================
+    window.onload = function () {
+      loadSavedProgress();
+      renderHeroProgressCard();
+      renderPillarsGrid();
+      renderMermaidByIndex(0);
+      initLightboxInteractions();
+      initMarketRadarChart();
+      initTamAndVarianceCharts();
+      initPnlChart();
+      initScrollAndKeyboardUX();
+    };
+  </script>
+</body>
+</html>
